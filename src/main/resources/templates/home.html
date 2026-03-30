@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/public-layout :: head}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<!-- Navbar -->
+<th:block th:replace="~{fragments/public-layout :: navbar('home')}"></th:block>
+
+<!-- Carousel -->
+<div id="homeCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel">
+    <div class="carousel-indicators">
+        <button type="button" data-bs-target="#homeCarousel" data-bs-slide-to="0" class="active"></button>
+        <button type="button" data-bs-target="#homeCarousel" data-bs-slide-to="1"></button>
+        <button type="button" data-bs-target="#homeCarousel" data-bs-slide-to="2"></button>
+    </div>
+    <div class="carousel-inner rounded-bottom shadow-sm">
+        <div class="carousel-item active" style="height: 500px;">
+            <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80" class="d-block w-100 h-100" style="object-fit: cover; filter: brightness(0.6);" alt="Fashion 1">
+            <div class="carousel-caption d-none d-md-block text-start mb-5" style="bottom: 20%; left: 10%;">
+                <h1 class="display-3 fw-bold text-uppercase slide-up text-white text-shadow">Bộ Sưu Tập Mùa Hè</h1>
+                <p class="lead mb-4 slide-up delay-1 text-white text-shadow fw-light fs-4">Khám phá phong cách mới nhất với ưu đãi lên tới 50%.</p>
+                <a href="/products" class="btn btn-light btn-lg px-5 rounded-pill slide-up delay-2 fw-bold text-dark shadow-lg hover-scale">Mua Ngay <i class="bi bi-arrow-right-short"></i></a>
+            </div>
+        </div>
+        <div class="carousel-item" style="height: 500px;">
+            <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80" class="d-block w-100 h-100" style="object-fit: cover; filter: brightness(0.6);" alt="Fashion 2">
+             <div class="carousel-caption d-none d-md-block text-center mb-5" style="bottom: 20%;">
+                <h1 class="display-3 fw-bold text-uppercase slide-up text-white text-shadow">Phong Cách Sang Trọng</h1>
+                <p class="lead mb-4 slide-up delay-1 text-white text-shadow fw-light fs-4">Thanh lịch và đẳng cấp trong từng thiết kế.</p>
+                <a href="/products?sort=price_desc" class="btn btn-outline-light btn-lg px-5 rounded-pill slide-up delay-2 shadow-lg hover-scale">Khám Phá Namespace</a>
+            </div>
+        </div>
+        <div class="carousel-item" style="height: 500px;">
+            <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80" class="d-block w-100 h-100" style="object-fit: cover; filter: brightness(0.6);" alt="Fashion 3">
+             <div class="carousel-caption d-none d-md-block text-end mb-5" style="bottom: 20%; right: 10%;">
+                <h1 class="display-3 fw-bold text-uppercase slide-up text-white text-shadow">Phụ Kiện Thời Trang</h1>
+                <p class="lead mb-4 slide-up delay-1 text-white text-shadow fw-light fs-4">Hoàn thiện vẻ ngoài của bạn với phụ kiện độc đáo.</p>
+                <a href="/products?categoryIds=1" class="btn btn-primary btn-lg px-5 rounded-pill slide-up delay-2 border-0 shadow-lg hover-scale">Xem Chi Tiết</a>
+            </div>
+        </div>
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#homeCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon p-3 bg-dark bg-opacity-50 rounded-circle" aria-hidden="true"></span>
+        <span class="visually-hidden">Previous</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#homeCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon p-3 bg-dark bg-opacity-50 rounded-circle" aria-hidden="true"></span>
+        <span class="visually-hidden">Next</span>
+    </button>
+</div>
+
+<!-- Features Section -->
+<section class="py-5 bg-white shadow-sm position-relative z-1" style="margin-top: -50px; margin-left: 5%; margin-right: 5%; border-radius: 1rem;">
+    <div class="container">
+        <div class="row g-4 text-center divide-x">
+            <div class="col-md-3">
+                <div class="d-flex flex-column align-items-center">
+                    <div class="bg-light p-3 rounded-circle mb-3 text-primary">
+                        <i class="bi bi-truck fs-2"></i>
+                    </div>
+                    <h6 class="fw-bold text-uppercase">Miễn Phí Vận Chuyển</h6>
+                    <p class="text-muted small mb-0">Cho đơn hàng trên 500k</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                 <div class="d-flex flex-column align-items-center">
+                    <div class="bg-light p-3 rounded-circle mb-3 text-primary">
+                        <i class="bi bi-arrow-return-left fs-2"></i>
+                    </div>
+                    <h6 class="fw-bold text-uppercase">Đổi Trả Dễ Dàng</h6>
+                    <p class="text-muted small mb-0">Trong vòng 30 ngày</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                 <div class="d-flex flex-column align-items-center">
+                    <div class="bg-light p-3 rounded-circle mb-3 text-primary">
+                        <i class="bi bi-shield-check fs-2"></i>
+                    </div>
+                    <h6 class="fw-bold text-uppercase">Bảo Mật Thanh Toán</h6>
+                    <p class="text-muted small mb-0">An toàn tuyệt đối</p>
+                </div>
+            </div>
+             <div class="col-md-3">
+                 <div class="d-flex flex-column align-items-center">
+                    <div class="bg-light p-3 rounded-circle mb-3 text-primary">
+                        <i class="bi bi-headset fs-2"></i>
+                    </div>
+                    <h6 class="fw-bold text-uppercase">Hỗ Trợ 24/7</h6>
+                    <p class="text-muted small mb-0">Luôn sẵn sàng hỗ trợ</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Vouchers Section -->
+<section class="py-5 bg-light" th:if="${vouchers != null and !vouchers.isEmpty()}">
+    <div class="container">
+        <div class="d-flex flex-column align-items-center mb-5 text-center">
+            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill mb-2">HOT DEALS</span>
+            <h2 class="fw-bold text-uppercase mb-2">Mã Giảm Giá Dành Cho Bạn</h2>
+            <div class="d-flex justify-content-center">
+                 <div style="width: 50px; height: 3px; background-color: #ffc107;"></div>
+            </div>
+        </div>
+        <div class="row g-4 justify-content-center">
+            <div class="col-lg-4 col-md-6" th:each="voucher : ${vouchers}">
+                <div class="card border-0 shadow-sm overflow-hidden h-100 position-relative voucher-card transform-hover">
+                    <div class="position-absolute top-0 start-0 h-100 bg-warning" style="width: 5px;"></div>
+                    <div class="card-body p-4 d-flex align-items-center">
+                        <div class="flex-shrink-0 bg-light p-3 rounded text-warning me-3">
+                            <i class="bi bi-ticket-perforated-fill fs-3"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h5 class="fw-bold text-dark mb-1" th:text="${voucher.code}">CODE</h5>
+                            <p class="small text-muted mb-1" th:text="${voucher.description}">Mô tả</p>
+                            <div class="d-flex align-items-center justify-content-between mt-2">
+                                <small class="text-danger fw-bold bg-danger bg-opacity-10 px-2 py-1 rounded" th:if="${voucher.expirationDate != null}" th:text="'HSD: ' + ${#temporals.format(voucher.expirationDate, 'dd/MM/yyyy')}"></small>
+                                <button class="btn btn-sm btn-outline-dark rounded-pill px-3 copy-btn small"
+                                        th:data-clipboard-text="${voucher.code}" onclick="copyCode(this)">
+                                    <i class="bi bi-clipboard me-1"></i>Copy
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- New Arrivals Section -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-5 border-bottom pb-3">
+            <div>
+                 <h2 class="fw-bold display-6 mb-0">Sản Phẩm Mới</h2>
+                 <p class="text-muted mb-0 small mt-1">Những mẫu thiết kế mới được cập nhật liên tục</p>
+            </div>
+            <a href="/products?sort=id_desc" class="btn btn-outline-dark rounded-pill px-4 small mb-1">Xem Tất Cả <i class="bi bi-arrow-right"></i></a>
+        </div>
+
+        <div class="row g-4 row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4">
+            <div class="col" th:each="product : ${latestProducts}">
+                 <div class="card h-100 border-0 shadow-sm product-card transition-hover rounded-3 overflow-hidden">
+                    <div class="position-relative overflow-hidden group">
+                         <span class="badge bg-primary position-absolute top-0 start-0 m-3 z-3 shadow-sm rounded-pill px-3 py-2">New</span>
+                         <a th:href="@{/product/{id}(id=${product.id})}" class="d-block overflow-hidden bg-light ratio ratio-1x1">
+                             <img th:if="${product.image != null and !#strings.isEmpty(product.image)}"
+                                  th:src="@{${product.image.startsWith('/uploads/') ? product.image : '/uploads/' + product.image}}"
+                                  class="card-img-top w-100 h-100" style="object-fit: cover; transition: transform 0.5s ease;"
+                                  alt="Product Image">
+                             <div th:if="${product.image == null or #strings.isEmpty(product.image)}"
+                                  class="d-flex align-items-center justify-content-center w-100 h-100 text-muted">
+                                  <i class="bi bi-image fs-1 opacity-50"></i>
+                             </div>
+                        </a>
+                         <div class="position-absolute bottom-0 start-0 w-100 p-2 translate-y-100 group-hover-translate-0 transition d-flex justify-content-center gap-2" style="background: rgba(255,255,255,0.95);">
+                             <a th:href="@{/product/{id}(id=${product.id})}" class="btn btn-dark btn-sm rounded-pill px-3 w-100 shadow-sm">Xem chi tiết</a>
+                        </div>
+                    </div>
+                    <div class="card-body text-center p-3 d-flex flex-column">
+                        <div class="text-muted small text-uppercase mb-1" style="font-size: 0.7rem; letter-spacing: 0.5px;" th:text="${product.category != null ? product.category.name : 'Uncategorized'}">Category</div>
+                        <h6 class="card-title fw-bold mb-2 text-truncate">
+                             <a th:href="@{/product/{id}(id=${product.id})}" class="text-decoration-none text-dark" th:text="${product.name}">Product Name</a>
+                        </h6>
+                        <div class="mt-auto d-flex justify-content-center align-items-center gap-2">
+                            <span class="text-primary fw-bold" th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+                        </div>
+                    </div>
+                 </div>
+            </div>
+
+            <div class="col-12 text-center py-5" th:if="${latestProducts == null or latestProducts.isEmpty()}">
+                <i class="bi bi-box-seam display-4 text-muted mb-3 d-block opacity-25"></i>
+                <p class="text-muted">Chưa có sản phẩm nào.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Banner / Parallax -->
+<section class="py-5 bg-dark position-relative my-5" style="background: url('https://images.unsplash.com/photo-1469334031218-e382a71b716b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80') center/cover fixed;">
+    <div class="position-absolute top-0 start-0 w-100 h-100 bg-black opacity-50"></div>
+    <div class="container position-relative z-2 text-center text-white py-5">
+        <h2 class="display-5 fw-bold mb-4 text-uppercase">Summer Vivid Sale</h2>
+        <p class="lead mb-4 mx-auto opacity-75" style="max-width: 600px;">Đừng bỏ lỡ cơ hội sở hữu những món đồ thời trang hot nhất mùa hè này với giá cực kỳ ưu đãi.</p>
+        <a href="/products" class="btn btn-light btn-lg rounded-pill px-5 fw-bold text-uppercase shadow-lg hover-scale">Mua Sắm Ngay</a>
+    </div>
+</section>
+
+<!-- Top Rated Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+         <div class="d-flex justify-content-between align-items-end mb-5 border-bottom pb-3">
+            <div>
+                 <h2 class="fw-bold display-6 mb-0">Sản Phẩm Nổi Bật</h2>
+                 <p class="text-muted mb-0 small mt-1">Được khách hàng yêu thích và đánh giá cao</p>
+            </div>
+             <a href="/products?sort=rating_desc" class="btn btn-outline-dark rounded-pill px-4 small mb-1">Xem Tất Cả <i class="bi bi-arrow-right"></i></a>
+        </div>
+
+        <div class="row g-4 row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4">
+             <div class="col" th:each="product : ${topRatedProducts}">
+                 <div class="card h-100 border-0 shadow-sm product-card transition-hover rounded-3 overflow-hidden">
+                    <div class="position-relative overflow-hidden group">
+                         <span class="badge bg-warning text-dark position-absolute top-0 start-0 m-3 z-3 shadow-sm rounded-pill px-3 py-2"><i class="bi bi-star-fill me-1"></i>Hot</span>
+                         <a th:href="@{/product/{id}(id=${product.id})}" class="d-block overflow-hidden bg-white ratio ratio-1x1">
+                             <img th:if="${product.image != null and !#strings.isEmpty(product.image)}"
+                                  th:src="@{${product.image.startsWith('/uploads/') ? product.image : '/uploads/' + product.image}}"
+                                  class="card-img-top w-100 h-100" style="object-fit: cover; transition: transform 0.5s ease;"
+                                  alt="Product Image">
+                             <div th:if="${product.image == null or #strings.isEmpty(product.image)}"
+                                  class="d-flex align-items-center justify-content-center w-100 h-100 text-muted">
+                                  <i class="bi bi-image fs-1 opacity-50"></i>
+                             </div>
+                        </a>
+                        <div class="position-absolute bottom-0 start-0 w-100 p-2 translate-y-100 group-hover-translate-0 transition d-flex justify-content-center gap-2" style="background: rgba(255,255,255,0.95);">
+                             <a th:href="@{/product/{id}(id=${product.id})}" class="btn btn-dark btn-sm rounded-pill px-3 w-100 shadow-sm">Xem chi tiết</a>
+                        </div>
+                    </div>
+                    <div class="card-body text-center p-3 d-flex flex-column">
+                        <div class="text-muted small text-uppercase mb-1" style="font-size: 0.7rem; letter-spacing: 0.5px;" th:text="${product.category != null ? product.category.name : 'Uncategorized'}">Category</div>
+                        <h6 class="card-title fw-bold mb-2 text-truncate">
+                             <a th:href="@{/product/{id}(id=${product.id})}" class="text-decoration-none text-dark" th:text="${product.name}">Product Name</a>
+                        </h6>
+                        <div class="mb-2 text-warning small d-flex justify-content-center">
+                            <i class="bi bi-star-fill" th:each="i : ${#numbers.sequence(1, 5)}" th:classappend="${i <= product.averageRating} ? 'text-warning' : 'text-muted opacity-25'"></i>
+                            <span class="text-muted ms-1 small" th:text="'(' + ${product.reviewCount} + ')'">(0)</span>
+                        </div>
+                        <div class="mt-auto d-flex justify-content-center align-items-center gap-2">
+                             <span class="text-primary fw-bold" th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+                        </div>
+                    </div>
+                 </div>
+            </div>
+             <div class="col-12 text-center py-5" th:if="${topRatedProducts == null or topRatedProducts.isEmpty()}">
+                <p class="text-muted">Chưa có sản phẩm nổi bật nào.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Newsletter -->
+<section class="py-5 bg-white border-top mt-5">
+    <div class="container text-center">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <i class="bi bi-envelope-open-heart display-4 text-primary mb-3"></i>
+                <h3 class="fw-bold">Đăng Ký Nhận Tin</h3>
+                <p class="text-muted mb-4">Nhận thông tin về sản phẩm mới và khuyến mãi sớm nhất từ chúng tôi.</p>
+                <form class="position-relative">
+                    <input type="email" class="form-control form-control-lg rounded-pill px-4 pe-5 border-2" placeholder="Nhập địa chỉ email của bạn...">
+                    <button type="button" class="btn btn-primary rounded-pill px-4 position-absolute top-0 end-0 h-100 m-0 fw-bold" onclick="alert('Cảm ơn bạn đã đăng ký!')">Đăng Ký</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer th:replace="~{fragments/public-layout :: footer}"></footer>
+<th:block th:replace="~{fragments/public-layout :: scripts}"></th:block>
+
+<script>
+    function copyCode(btn) {
+        var code = btn.getAttribute('data-clipboard-text');
+        navigator.clipboard.writeText(code).then(function() {
+            var originalIcon = btn.innerHTML;
+            btn.innerHTML = '<i class="bi bi-check2"></i> Đã chép';
+            btn.classList.add('btn-dark');
+            btn.classList.remove('btn-outline-dark');
+            setTimeout(function() {
+                btn.innerHTML = originalIcon;
+                btn.classList.remove('btn-dark');
+                btn.classList.add('btn-outline-dark');
+            }, 2000);
+        });
+    }
+</script>
+
+<style>
+    /* Global Styles */
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+    /* Text Shadow */
+    .text-shadow { text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+
+    /* Custom Animations for Carousel */
+    .slide-up {
+        animation: slideUp 1.2s ease forwards;
+        opacity: 0;
+        transform: translateY(50px);
+    }
+    .delay-1 { animation-delay: 0.3s; }
+    .delay-2 { animation-delay: 0.6s; }
+
+    @keyframes slideUp {
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hover Effects */
+    .transition { transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1); }
+    .translate-y-100 { transform: translateY(100%); }
+    .group:hover .group-hover-translate-0 { transform: translateY(0); }
+
+    .hover-scale { transition: transform 0.2s; }
+    .hover-scale:hover { transform: scale(1.05); }
+
+    .transform-hover { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+    .transform-hover:hover { transform: translateY(-5px); box-shadow: 0 1rem 3rem rgba(0,0,0,.175)!important; }
+
+    .product-card {
+        border-radius: 12px;
+    }
+    .product-card:hover { border-color: transparent; box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important; z-index: 2; }
+    .product-card img { transition: transform 0.8s ease; }
+    .product-card:hover img { transform: scale(1.1); }
+
+    /* Carousel Overlay */
+    /* .carousel-item::after {
+        content: "";
+        position: absolute;
+        top: 0; left: 0; bottom: 0; right: 0;
+        background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.6));
+    } */
+</style>
+</body>
+</html>
+

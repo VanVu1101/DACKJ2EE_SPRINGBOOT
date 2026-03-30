@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/public-layout :: head}"></head>
+<body class="d-flex flex-column min-vh-100">
+<th:block th:replace="~{fragments/public-layout :: navbar('cart')}"></th:block>
+
+<div class="container mt-5 mb-5">
+    <h2 class="fw-bold mb-4 text-center">Giỏ Hàng Của Bạn</h2>
+
+    <div th:if="${message}" class="alert alert-info shadow-sm" role="alert">
+        <i class="bi bi-info-circle me-2"></i><span th:text="${message}"></span>
+    </div>
+
+    <div th:if="${cartItems.isEmpty()}" class="text-center py-5 my-5">
+        <div class="mb-4">
+            <span class="bg-light rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 120px; height: 120px;">
+                <i class="bi bi-cart3 display-4 text-muted"></i>
+            </span>
+        </div>
+        <h3 class="fw-bold text-dark">Giỏ hàng của bạn đang trống</h3>
+        <p class="text-muted mb-4">Có vẻ như bạn chưa chọn sản phẩm nào. Hãy khám phá và mua sắm ngay nhé!</p>
+        <a href="/products" class="btn btn-primary btn-lg px-5 rounded-pill shadow-sm">
+            <i class="bi bi-shop me-2"></i>Tiếp tục mua sắm
+        </a>
+    </div>
+
+    <div th:if="${!cartItems.isEmpty()}">
+        <div class="row">
+            <div class="col-12">
+                <!-- Cart Items List -->
+                <div class="mb-5">
+                    <div th:each="item : ${cartItems}" class="row align-items-center mb-4 pb-4 border-bottom border-light">
+                        <!-- Image -->
+                        <div class="col-md-2 col-3">
+                            <a th:href="@{/product/{id}(id=${item.product.id})}">
+                                <img th:if="${item.product.image != null and !#strings.isEmpty(item.product.image)}"
+                                     th:src="@{${item.product.image.startsWith('/uploads/') ? item.product.image : '/uploads/' + item.product.image}}"
+                                     class="img-fluid" style="object-fit: contain; max-height: 120px;" alt="Product">
+                                <div th:if="${item.product.image == null or #strings.isEmpty(item.product.image)}"
+                                     class="bg-light d-flex align-items-center justify-content-center text-muted" style="height: 120px; width: 100%;">
+                                    <i class="bi bi-image fs-4"></i>
+                                </div>
+                            </a>
+                        </div>
+
+                        <!-- Product Info -->
+                        <div class="col-md-4 col-9">
+                            <a th:href="@{/product/{id}(id=${item.product.id})}" class="text-decoration-none text-dark">
+                                <h5 class="mb-1 fw-normal" th:text="${item.product.name}">Tên SP</h5>
+                            </a>
+                            <!-- Placeholder for Size if available later -->
+                            <div class="text-muted small mb-2">Size: <span th:text="${item.size}">Free Size</span></div>
+
+                            <div class="d-md-none fw-bold mt-2" th:text="${#numbers.formatDecimal(item.product.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></div>
+                        </div>
+
+                        <!-- Price (Desktop) -->
+                        <div class="col-md-2 d-none d-md-block text-end">
+                            <span class="fw-normal" th:text="${#numbers.formatDecimal(item.product.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+                        </div>
+
+                        <!-- Quantity -->
+                        <div class="col-md-2 col-6 mt-3 mt-md-0 d-flex justify-content-center">
+                            <form th:action="@{/cart/update/{id}(id=${item.product.id})}" method="post" class="d-flex align-items-center">
+                                <input type="hidden" name="size" th:value="${item.size}">
+                                <div class="input-group input-group-sm rounded-pill border" style="width: 100px;">
+                                    <button type="button" class="btn btn-link text-dark text-decoration-none border-0 px-2" onclick="updateQty(this, -1)">-</button>
+                                    <input type="number" name="quantity" min="1"
+                                           th:attr="max=${item.product.quantity < cartMaxItemQuantity ? item.product.quantity : cartMaxItemQuantity}"
+                                           th:value="${item.quantity}"
+                                           class="form-control text-center border-0 bg-transparent p-0 fw-bold"
+                                           readonly>
+                                    <button type="button" class="btn btn-link text-dark text-decoration-none border-0 px-2" onclick="updateQty(this, 1)">+</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Subtotal & Remove -->
+                        <div class="col-md-2 col-6 mt-3 mt-md-0 text-end d-flex flex-column align-items-end justify-content-center">
+                            <span class="fw-bold d-block mb-2" th:text="${#numbers.formatDecimal(item.subtotal, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+
+                            <form th:action="@{/cart/remove/{id}(id=${item.product.id})}" method="post">
+                                <input type="hidden" name="size" th:value="${item.size}">
+                                <button type="submit" class="btn btn-link text-secondary text-decoration-none p-0 small" style="font-size: 0.85rem;">
+                                    <i class="bi bi-x-lg me-1"></i>Xóa
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-top pt-4">
+                    <p class="text-muted small mb-5"><i class="bi bi-gift me-2"></i>Bạn sẽ có được <strong>0 điểm</strong> với đơn hàng này. Ưu đãi thẻ không áp dụng với các chương trình khuyến mãi khác!</p>
+
+                    <div class="row">
+                        <!-- Left Column: Discount & Shipping -->
+                        <div class="col-lg-6 mb-4">
+                            <div class="bg-light p-3 mb-3 rounded-1">
+                                <h6 class="fw-bold mb-3 text-secondary text-uppercase small" style="letter-spacing: 1px;">Mã giảm giá</h6>
+
+                                <div th:if="${appliedVoucher == null}">
+                                    <form action="/cart/voucher/apply" method="post" class="d-flex gap-2">
+                                        <input type="text" name="code" class="form-control form-control-sm" placeholder="Nhập mã giảm giá" required>
+                                        <button type="submit" class="btn btn-dark btn-sm text-uppercase fw-bold" style="white-space: nowrap;">Áp dụng</button>
+                                    </form>
+                                    <small class="text-muted mt-2 d-block">Ví dụ: SALE10, FREESHIP</small>
+                                </div>
+
+                                <div class="mt-3" th:if="${availableVouchers != null and !availableVouchers.isEmpty()}">
+                                    <h6 class="fw-bold small text-muted text-uppercase mb-2">Danh sách mã giảm giá</h6>
+                                    <div class="list-group list-group-flush border rounded">
+                                        <div th:each="v : ${availableVouchers}" class="list-group-item bg-transparent d-flex justify-content-between align-items-center p-2">
+                                            <div class="lh-1">
+                                                <div class="fw-bold text-dark" th:text="${v.code}">CODE</div>
+                                                <small class="text-muted" style="font-size: 0.75rem;" th:text="${v.description}">Mô tả</small>
+                                            </div>
+                                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 small" style="font-size: 0.75rem;"
+                                                    th:data-code="${v.code}"
+                                                    onclick="document.querySelector('input[name=code]').value = this.getAttribute('data-code');">
+                                                Dùng
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div th:if="${appliedVoucher != null}" class="alert alert-success d-flex justify-content-between align-items-center mb-0 py-2 fs-6">
+                                    <div>
+                                        <i class="bi bi-tag-fill me-2"></i>
+                                        <span class="fw-bold" th:text="${appliedVoucher.code}">CODE</span>
+                                        <small class="ms-1" th:text="'(-' + ${#numbers.formatDecimal(discountAmount, 0, 'COMMA', 0, 'POINT')} + ' đ)'"></small>
+                                    </div>
+                                    <form action="/cart/voucher/remove" method="post" class="m-0">
+                                        <button type="submit" class="btn-close btn-sm" aria-label="Remove"></button>
+                                    </form>
+                                </div>
+                            </div>
+                             <div class="mb-3 ps-3">
+                                <small class="text-danger fw-bold">- Phí vận chuyển: MIỄN PHÍ</small>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Totals -->
+                        <div class="col-lg-6">
+                            <div class="bg-light p-4 rounded-1">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-secondary">Tạm tính:</span>
+                                    <span class="fw-bold" th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-3 border-bottom pb-3" th:if="${discountAmount > 0}">
+                                    <span class="text-success"><i class="bi bi-gift me-1"></i>Giảm giá:</span>
+                                    <span class="fw-bold text-success" th:text="'- ' + ${#numbers.formatDecimal(discountAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <span class="text-secondary h6 mb-0">Tổng cộng:</span>
+                                    <span class="h4 fw-bold mb-0 text-primary" th:text="${#numbers.formatDecimal(totalPriceAfterDiscount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+                                </div>
+
+                                <div class="text-end">
+                                    <a href="/cart/checkout" class="btn btn-dark w-100 py-3 text-uppercase fw-bold rounded-0" style="letter-spacing: 1px;">
+                                        THANH TOÁN <i class="bi bi-arrow-right ms-2"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateQty(btn, change) {
+        const input = btn.parentElement.querySelector('input');
+        let newVal = parseInt(input.value) + change;
+        const max = parseInt(input.getAttribute('max'));
+        const min = parseInt(input.getAttribute('min'));
+
+        if (newVal >= min && newVal <= max) {
+            input.value = newVal;
+            // Submit the form
+            btn.closest('form').submit();
+        }
+    }
+</script>
+</div>
+
+<footer th:replace="~{fragments/public-layout :: footer}"></footer>
+<th:block th:replace="~{fragments/public-layout :: scripts}"></th:block>
+</body>
+</html>
+

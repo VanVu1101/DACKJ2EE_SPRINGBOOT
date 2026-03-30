@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${product.name}">Chi tiet san pham</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+</head>
+<body>
+<th:block th:replace="~{fragments/public-layout :: navbar('products')}"></th:block>
+
+<div class="container mt-4 mb-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/" class="text-decoration-none text-muted">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="/products" class="text-decoration-none text-muted">Sản phẩm</a></li>
+            <li class="breadcrumb-item active" aria-current="page" th:text="${product.name}">Tên SP</li>
+        </ol>
+    </nav>
+
+    <div th:if="${message}" class="alert alert-warning" role="alert" th:text="${message}"></div>
+
+    <div class="row">
+        <!-- Thumbnails (Left - Desktop) -->
+        <div class="col-md-1 d-none d-md-flex flex-column gap-2 order-1 overflow-auto" style="max-height: 600px;">
+             <!-- Main Image Thumb -->
+             <div class="ratio ratio-1x1 border rounded overflow-hidden cursor-pointer thumb-item active"
+                  th:if="${product.image != null and !#strings.isEmpty(product.image)}"
+                  th:data-src="@{${product.image.startsWith('/uploads/') ? product.image : '/uploads/' + product.image}}"
+                  onclick="switchImage(this.dataset.src, this)">
+                 <img th:src="@{${product.image.startsWith('/uploads/') ? product.image : '/uploads/' + product.image}}"
+                      class="object-fit-cover w-100 h-100" alt="Thumb">
+             </div>
+             
+             <!-- Gallery Thumbs -->
+             <div th:each="img : ${product.images}"
+                  class="ratio ratio-1x1 border rounded overflow-hidden cursor-pointer thumb-item"
+                  th:data-src="@{${img.imageUrl != null and img.imageUrl.startsWith('/uploads/') ? img.imageUrl : '/uploads/' + img.imageUrl}}"
+                  onclick="switchImage(this.dataset.src, this)">
+                 <img th:src="@{${img.imageUrl != null and img.imageUrl.startsWith('/uploads/') ? img.imageUrl : '/uploads/' + img.imageUrl}}"
+                      class="object-fit-cover w-100 h-100" alt="Thumb">
+             </div>
+        </div>
+
+        <!-- Main Image (Center) -->
+        <div class="col-md-6 order-2 mb-4 mb-md-0">
+            <div class="position-relative bg-light rounded overflow-hidden" style="min-height: 400px;">
+                <img id="mainImage" th:if="${product.image != null and !#strings.isEmpty(product.image)}"
+                     th:src="@{${product.image.startsWith('/uploads/') ? product.image : '/uploads/' + product.image}}"
+                     alt="Product Image" class="w-100 h-100 object-fit-contain">
+                <div th:if="${product.image == null or #strings.isEmpty(product.image)}"
+                     class="d-flex align-items-center justify-content-center h-100 text-muted" style="min-height: 500px;">
+                    <i class="bi bi-image display-1"></i>
+                </div>
+            </div>
+            
+            <!-- Mobile Thumbnails (Below Main Image) -->
+            <div class="d-flex d-md-none gap-2 overflow-auto mt-2 pb-2">
+                 <div class="flex-shrink-0" style="width: 60px; height: 60px;"
+                      th:if="${product.image != null and !#strings.isEmpty(product.image)}"
+                      th:data-src="@{${product.image.startsWith('/uploads/') ? product.image : '/uploads/' + product.image}}"
+                      onclick="switchImage(this.dataset.src, this)">
+                     <img th:src="@{${product.image.startsWith('/uploads/') ? product.image : '/uploads/' + product.image}}"
+                          class="w-100 h-100 border rounded object-fit-cover" alt="Thumb">
+                 </div>
+                 <div th:each="img : ${product.images}"
+                      class="flex-shrink-0" style="width: 60px; height: 60px;"
+                      th:data-src="@{${img.imageUrl != null and img.imageUrl.startsWith('/uploads/') ? img.imageUrl : '/uploads/' + img.imageUrl}}"
+                      onclick="switchImage(this.dataset.src, this)">
+                     <img th:src="@{${img.imageUrl != null and img.imageUrl.startsWith('/uploads/') ? img.imageUrl : '/uploads/' + img.imageUrl}}"
+                          class="w-100 h-100 border rounded object-fit-cover" alt="Thumb">
+                 </div>
+            </div>
+        </div>
+
+        <!-- Product Info (Right) -->
+        <div class="col-md-5 order-3 ps-md-4">
+            <h1 class="fw-bold mb-2 display-6" th:text="${product.name}">Tên SP</h1>
+
+            <div class="mb-3 d-flex align-items-center gap-3">
+                 <div class="text-warning small" th:if="${product.reviewCount > 0}">
+                    <span th:text="${product.averageRating}" class="fw-bold text-dark me-1">4.9</span>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star-half-alt"></i>
+                    <span class="text-muted ms-1" th:text="'(' + ${product.reviewCount} + ')'"></span>
+                 </div>
+                 <a href="#reviews-section" class="text-muted text-decoration-underline small">Xem đánh giá</a>
+            </div>
+
+            <div class="mb-3">
+                <span class="fs-3 fw-bold" th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+            </div>
+
+            <!-- Vouchers -->
+            <div class="mb-4" th:if="${!vouchers.isEmpty()}">
+                <div class="d-flex align-items-center mb-2">
+                    <span class="fw-bold me-2">Mã giảm giá:</span>
+                    <div class="d-flex flex-wrap gap-2">
+                        <div th:each="voucher : ${vouchers}" class="badge bg-light text-danger border border-danger p-2 cursor-pointer position-relative"
+                             th:title="${voucher.description}"
+                             data-bs-toggle="tooltip"
+                             th:data-code="${voucher.code}"
+                             onclick="copyCode(this.getAttribute('data-code'))"
+                             style="cursor: pointer;">
+                            <span th:text="'Giảm ' + (${voucher.discountType} == 'PERCENTAGE' ? ${#numbers.formatInteger(voucher.discountValue,0)} + '%' : ${#numbers.formatDecimal(voucher.discountValue, 0, 'COMMA', 0, 'POINT')} + 'đ')"></span>
+                            <span class="fw-bold ms-1" th:text="${voucher.code}">CODE</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Promotion Banner -->
+            <div class="alert alert-primary bg-opacity-10 border-0 d-flex align-items-center py-2 px-3 mb-4 rounded-3">
+                <i class="bi bi-gift-fill text-primary me-2 fs-5"></i>
+                <span class="small text-primary fw-medium">Được hoàn lên đến <strong th:text="${#numbers.formatDecimal(product.price * 0.05, 0, 'COMMA', 0, 'POINT')} + ' đ'"></strong> CoolCash.</span>
+            </div>
+
+            <form th:if="${product.quantity > 0}" id="addToCartForm" th:action="@{/cart/add/{id}(id=${product.id})}" method="post">
+                <!-- Color Selection (Visual mostly unless we implement variants) -->
+                <div class="mb-4">
+                   <label class="fw-bold mb-2 d-block">Màu sắc: <span class="fw-normal text-muted">Mặc định</span></label>
+                   <div class="d-flex gap-2">
+                       <button type="button" class="btn btn-outline-dark p-0 rounded-circle overflow-hidden border-2 active" style="width: 36px; height: 36px;">
+                           <img th:if="${product.image != null}" th:src="@{${product.image.startsWith('/uploads/') ? product.image : '/uploads/' + product.image}}" class="w-100 h-100 object-fit-cover">
+                       </button>
+                       <!-- Loop images as colors/variants -->
+                       <button th:each="img : ${product.images}" type="button" 
+                               class="btn btn-outline-light p-0 rounded-circle overflow-hidden border border-secondary" style="width: 36px; height: 36px;"
+                               th:data-src="@{${img.imageUrl != null and img.imageUrl.startsWith('/uploads/') ? img.imageUrl : '/uploads/' + img.imageUrl}}"
+                               onclick="switchImage(this.dataset.src, this)">
+                           <img th:src="@{${img.imageUrl != null and img.imageUrl.startsWith('/uploads/') ? img.imageUrl : '/uploads/' + img.imageUrl}}" class="w-100 h-100 object-fit-cover" alt="Variant">
+                       </button>
+                   </div>
+                </div>
+
+                <!-- Size Selection -->
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="fw-bold">Kích thước: <span id="selectedSizeLabel" class="fw-normal"></span></label>
+                        <a href="#" class="text-info text-decoration-none small" data-bs-toggle="modal" data-bs-target="#sizeGuideModal"><i class="bi bi-ruler me-1"></i>Hướng dẫn chọn size</a>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2" id="sizeSelector">
+                        <input type="hidden" name="size" id="selectedSize" required>
+                        <button type="button" class="btn btn-light border fw-medium px-4 py-2 size-btn" data-size="S" style="min-width: 60px;">S</button>
+                        <button type="button" class="btn btn-light border fw-medium px-4 py-2 size-btn" data-size="M" style="min-width: 60px;">M</button>
+                        <button type="button" class="btn btn-light border fw-medium px-4 py-2 size-btn" data-size="L" style="min-width: 60px;">L</button>
+                        <button type="button" class="btn btn-light border fw-medium px-4 py-2 size-btn" data-size="XL" style="min-width: 60px;">XL</button>
+                        <button type="button" class="btn btn-light border fw-medium px-4 py-2 size-btn" data-size="2XL" style="min-width: 60px;">2XL</button>
+                        <button type="button" class="btn btn-light border fw-medium px-4 py-2 size-btn" data-size="3XL" style="min-width: 60px;">3XL</button>
+                    </div>
+                    <div id="sizeError" class="text-danger small mt-2" style="display: none;"><i class="bi bi-exclamation-circle me-1"></i>Vui lòng chọn kích thước.</div>
+                </div>
+
+                <!-- Quantity & Add Button Row -->
+                <div class="row align-items-end g-2">
+                     <div class="col-4 col-md-3">
+                         <!-- Quantity Selector Styled -->
+                        <div class="d-flex align-items-center border rounded-pill bg-light px-2" style="height: 50px;">
+                            <button id="minusBtn" type="button" class="btn btn-sm btn-link text-dark text-decoration-none border-0 p-0 fs-4 fw-light" style="width: 30px;">-</button>
+                            <input id="quantity" name="quantity" type="number" min="1" value="1"
+                                   class="form-control border-0 bg-transparent text-center p-0 fw-bold"
+                                   th:attr="max=${product.quantity < cartMaxItemQuantity ? product.quantity : cartMaxItemQuantity}">
+                            <button id="plusBtn" type="button" class="btn btn-sm btn-link text-dark text-decoration-none border-0 p-0 fs-5" style="width: 30px;">+</button>
+                        </div>
+                     </div>
+                     <div class="col-8 col-md-9 d-flex gap-2">
+                         <button type="button" onclick="submitAddToCart(this)" class="btn btn-dark flex-grow-1 rounded-pill fs-6 fw-bold text-uppercase d-flex align-items-center justify-content-center" style="height: 50px;">
+                             <i class="bi bi-bag-plus me-2 fs-5"></i>Thêm vào giỏ
+                         </button>
+                         <button type="button" class="btn btn-outline-danger rounded-pill d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;"
+                                 th:data-id="${product.id}" onclick="toggleFavorite(this)" title="Thêm vào yêu thích">
+                             <i class="bi bi-heart fs-5"></i>
+                         </button>
+                     </div>
+                </div>
+
+                <div class="mt-3 text-muted small">
+                     <i class="bi bi-box-seam me-1"></i>Miễn phí vận chuyển cho đơn hàng trên 200k
+                </div>
+            </form>
+
+            <div th:if="${product.quantity <= 0}" class="mt-3">
+                <button type="button" class="btn btn-secondary w-100 rounded-pill py-3" disabled>Hết hàng</button>
+            </div>
+
+            <!-- Size Guide Modal -->
+            <div class="modal fade" id="sizeGuideModal" tabindex="-1" aria-labelledby="sizeGuideModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header border-0">
+                            <h5 class="modal-title fw-bold" id="sizeGuideModalLabel">Bảng Hướng Dẫn Chọn Size</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <table class="table table-bordered text-center align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Size</th>
+                                        <th>Chiều Cao (m)</th>
+                                        <th>Cân Nặng (kg)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="fw-bold">S</td>
+                                        <td>1.50 - 1.60</td>
+                                        <td>45 - 50</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold">M</td>
+                                        <td>1.60 - 1.65</td>
+                                        <td>50 - 60</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold">L</td>
+                                        <td>1.65 - 1.70</td>
+                                        <td>60 - 70</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold">XL</td>
+                                        <td>1.70 - 1.75</td>
+                                        <td>70 - 80</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold">2XL</td>
+                                        <td>1.75 - 1.80</td>
+                                        <td>80 - 85</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold">3XL</td>
+                                        <td>1.80 - 1.85</td>
+                                        <td>85 - 90</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div class="text-muted small mt-2">
+                                * Bảng size chỉ mang tính chất tham khảo. Vui lòng liên hệ shop để được tư vấn chính xác hơn.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Description Preview / Accordion -->
+            <div class="mt-5 border-top pt-4">
+                 <h5 class="fw-bold mb-3">Mô tả sản phẩm</h5>
+                 <p class="text-secondary" style="line-height: 1.8;"
+                    th:text="${product.description != null ? product.description : 'Đang cập nhật...'}"></p>
+                 <button class="btn btn-link p-0 text-decoration-none fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#moreInfo">Xem thêm <i class="bi bi-chevron-down"></i></button>
+                 <div class="collapse mt-2" id="moreInfo">
+                     <ul class="list-unstyled text-secondary small">
+                         <li class="mb-2">✓ Chất liệu thoáng mát</li>
+                         <li class="mb-2">✓ Thiết kế hiện đại</li>
+                         <li class="mb-2">✓ Phù hợp nhiều hoàn cảnh</li>
+                     </ul>
+                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mini Cart Drawer -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="cartDrawer" aria-labelledby="cartDrawerLabel" style="width: 400px;">
+        <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title" id="cartDrawerLabel">Giỏ hàng đã thêm</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body d-flex justify-content-center align-items-center">
+             <div class="spinner-border text-secondary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Review Section -->
+    <div id="reviews-section" class="mb-5 border-top pt-5">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <h3 class="fw-bold mb-4 text-center">Đánh Giá Sản Phẩm</h3>
+
+                <!-- Review Form -->
+                <div class="card border-0 shadow-sm rounded-4 mb-5 bg-light" sec:authorize="isAuthenticated()">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-3">Viết đánh giá của bạn</h5>
+                        <form action="/interaction/review/add" method="post">
+                            <input type="hidden" name="productId" th:value="${product.id}">
+                            <div class="mb-3">
+                                <label class="form-label fw-medium me-3">Đánh giá:</label>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="rating" id="r5" value="5" checked>
+                                    <label class="form-check-label text-warning" for="r5"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="rating" id="r4" value="4">
+                                    <label class="form-check-label text-warning" for="r4"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="rating" id="r3" value="3">
+                                    <label class="form-check-label text-warning" for="r3"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></label>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <textarea name="comment" class="form-control" rows="3" placeholder="Chia sẻ cảm nhận của bạn về sản phẩm này..." required></textarea>
+                            </div>
+                            <div class="text-end">
+                                <button type="submit" class="btn btn-primary rounded-pill px-4">Gửi đánh giá</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="alert alert-light text-center border mb-5" role="alert" sec:authorize="!isAuthenticated()">
+                    Vui lòng <a href="/login" class="alert-link">đăng nhập</a> để viết đánh giá.
+                </div>
+
+                <!-- Reviews List -->
+                <div th:if="${reviews == null or reviews.isEmpty()}" class="text-center text-muted py-4">
+                    <i class="bi bi-chat-square-text display-4 d-block mb-2"></i>
+                    <p>Chưa có đánh giá nào. Hãy là người đầu tiên đánh giá sản phẩm này!</p>
+                </div>
+
+                <div class="d-flex flex-column gap-3" th:if="${reviews != null}">
+                    <div th:each="review : ${reviews}" class="card border-0 shadow-sm rounded-4">
+                        <div class="card-body p-3">
+                            <div class="d-flex mb-2 align-items-center">
+                                <div class="flex-shrink-0 me-3">
+                                    <div class="rounded-circle bg-secondary bg-opacity-10 d-flex align-items-center justify-content-center fw-bold text-secondary" style="width: 40px; height: 40px;">
+                                        <span th:text="${#strings.substring(review.user.username, 0, 1).toUpperCase()}">U</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="fw-bold" th:text="${review.user.fullName != null ? review.user.fullName : review.user.username}">User</div>
+                                    <div class="text-warning small">
+                                        <i class="fas fa-star" th:each="i : ${#numbers.sequence(1, review.rating)}"></i>
+                                        <i class="far fa-star text-muted" th:each="i : ${#numbers.sequence(review.rating + 1, 5, 1)}"></i>
+                                    </div>
+                                </div>
+                                <small class="text-muted ms-auto" th:text="${#temporals.format(review.createdAt, 'dd-MM-yyyy')}">Date</small>
+                            </div>
+                            <p class="mb-0 text-dark" th:text="${review.comment}">Review content</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Products -->
+    <div class="mt-5 border-top pt-5" th:if="${relatedProducts != null and !relatedProducts.isEmpty()}">
+        <h3 class="mb-4 fw-bold">Có thể bạn cũng thích</h3>
+        <div class="row g-4 row-cols-1 row-cols-sm-2 row-cols-md-4">
+            <div class="col" th:each="related : ${relatedProducts}">
+                <div class="card h-100 border-0 shadow-sm product-card transition-hover">
+                    <a th:href="@{/product/{id}(id=${related.id})}" class="d-block overflow-hidden position-relative">
+                         <img th:if="${related.image != null and !#strings.isEmpty(related.image)}"
+                              th:src="@{${related.image.startsWith('/uploads/') ? related.image : '/uploads/' + related.image}}"
+                              class="card-img-top w-100" alt="Product Image" style="height: 300px; object-fit: cover; transition: transform 0.5s ease;">
+                         <div th:if="${related.image == null or #strings.isEmpty(related.image)}"
+                              class="d-flex align-items-center justify-content-center bg-light text-muted w-100"
+                              style="height: 300px;">
+                              <i class="bi bi-image fs-1 opacity-50"></i>
+                         </div>
+                    </a>
+                    <div class="card-body text-center p-3">
+                        <h6 class="card-title fw-bold mb-2">
+                             <a th:href="@{/product/{id}(id=${related.id})}" class="text-decoration-none text-dark stretched-link" th:text="${related.name}">Product Name</a>
+                        </h6>
+                        <span class="text-primary fw-bold" th:text="${#numbers.formatDecimal(related.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <!-- Related Products -->
+    <div class="mt-5" th:if="${relatedProducts != null && !relatedProducts.isEmpty()}">
+        <h3 class="fw-bold mb-4">Sản Phẩm Tương Tự</h3>
+        <div class="row row-cols-2 row-cols-md-4 g-4">
+            <div class="col" th:each="related : ${relatedProducts}">
+                <div class="card h-100 border-0 shadow-sm product-card position-relative rounded-4 overflow-hidden">
+                    <a th:href="@{/products/{id}(id=${related.id})}" class="d-block overflow-hidden position-relative bg-light ratio ratio-1x1">
+                         <img th:if="${related.image != null}"
+                              th:src="@{${related.image.startsWith('/uploads/') ? related.image : '/uploads/' + related.image}}"
+                              class="w-100 h-100 object-fit-cover" alt="Product Image">
+                    </a>
+                    <div class="card-body p-3">
+                        <h6 class="card-title text-truncate mb-1">
+                             <a th:href="@{/products/{id}(id=${related.id})}" class="text-decoration-none text-dark stretched-link" th:text="${related.name}">Product Name</a>
+                        </h6>
+                        <div class="fw-bold text-primary" th:text="${#numbers.formatDecimal(related.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">Price</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/public-layout :: footer}"></footer>
+<th:block th:replace="~{fragments/public-layout :: scripts}"></th:block>
+
+<script th:inline="javascript">
+    const price = Number(/*[[${product.price}]]*/ 0);
+    const maxQty = Number(/*[[${product.quantity < cartMaxItemQuantity ? product.quantity : cartMaxItemQuantity}]]*/ 1);
+    const quantityInput = document.getElementById('quantity');
+    const plusBtn = document.getElementById('plusBtn');
+    const minusBtn = document.getElementById('minusBtn');
+
+    // Size Selector Logic
+    const sizeBtns = document.querySelectorAll('.size-btn');
+    const selectedSizeInput = document.getElementById('selectedSize');
+    const selectedSizeLabel = document.getElementById('selectedSizeLabel');
+    const sizeError = document.getElementById('sizeError');
+
+    // Init Quantity Logic
+    if (quantityInput && plusBtn && minusBtn) {
+        function clamp(val) {
+             let v = parseInt(val);
+             if (isNaN(v) || v < 1) v = 1;
+             if (v > maxQty) v = maxQty;
+             return v;
+        }
+
+        plusBtn.addEventListener('click', () => {
+            quantityInput.value = clamp(parseInt(quantityInput.value) + 1);
+        });
+
+        minusBtn.addEventListener('click', () => {
+            quantityInput.value = clamp(parseInt(quantityInput.value) - 1);
+        });
+
+        quantityInput.addEventListener('change', () => {
+             quantityInput.value = clamp(quantityInput.value);
+        });
+    }
+
+    sizeBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            // Remove active from all
+            sizeBtns.forEach(b => {
+                b.classList.remove('btn-dark', 'text-white');
+                b.classList.add('btn-light');
+            });
+            // Add active to clicked
+            this.classList.remove('btn-light');
+            this.classList.add('btn-dark', 'text-white');
+
+            // Set value
+            const size = this.getAttribute('data-size');
+            selectedSizeInput.value = size;
+            if(selectedSizeLabel) selectedSizeLabel.innerText = size; // Updated label next to "Kích thước"
+            sizeError.style.display = 'none';
+        });
+    });
+
+    function switchImage(src, element) {
+        const mainImage = document.getElementById('mainImage');
+        if (mainImage) {
+            mainImage.src = src;
+        }
+
+        // Update active class on thumbs if element provided
+        if(element) {
+             document.querySelectorAll('.thumb-item').forEach(el => el.classList.remove('active', 'border-dark'));
+             // The clicked element might be inside a list, let's mark it
+             element.classList.add('active', 'border-dark');
+             // If clicked on variants (circles), maybe don't need 'active' border style the same way, but handled here generically
+        }
+    }
+
+    async function submitAddToCart(btn) {
+        const sizeToCheck = selectedSizeInput.value;
+        if (!sizeToCheck) {
+            sizeError.style.display = 'block';
+            return;
+        }
+
+        const form = document.getElementById('addToCartForm');
+        const formData = new FormData(form);
+
+        const originalContent = btn.innerHTML;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>';
+        btn.disabled = true;
+
+        try {
+            await fetch(form.action, {
+                method: 'POST',
+                body: formData
+            });
+
+            // Reload drawer content
+            const drawerRes = await fetch('/cart/fragment');
+            if (drawerRes.ok) {
+                const html = await drawerRes.text();
+                // Find drawer body container
+                const drawerEl = document.getElementById('cartDrawer');
+                if(drawerEl) {
+                     drawerEl.innerHTML = html;
+
+                     let bsOffcanvas = bootstrap.Offcanvas.getInstance(drawerEl);
+                     if(!bsOffcanvas) {
+                        bsOffcanvas = new bootstrap.Offcanvas(drawerEl);
+                     }
+                     bsOffcanvas.show();
+
+                     // Update badge count
+                     // We can fetch badge count or parse it from html.
+                     // But simpler is just reload page or ignore for now?
+                     // Let's try to update badge if possible.
+                     // Actually fetching cart fragment returns the content, not the badge number in navbar.
+                     // We can invoke another endpoint for count or let it be.
+                     // Or refreshed navbar fragment?
+                }
+            }
+        } catch (error) {
+            console.error('Error adding to cart:', error);
+            alert('Có lỗi khi thêm vào giỏ hàng.');
+        } finally {
+            btn.innerHTML = originalContent;
+            btn.disabled = false;
+        }
+    }
+
+    async function toggleFavorite(btn) {
+        const productId = btn.getAttribute('data-id');
+
+        try {
+            const response = await fetch('/interaction/favorite/' + productId, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (response.ok) {
+                location.reload();
+            } else {
+                if (response.status === 401) {
+                    alert('Vui lòng đăng nhập để thực hiện chức năng này.');
+                    window.location.href = '/login';
+                } else {
+                    alert('Có lỗi xảy ra.');
+                }
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Có lỗi xảy ra.');
+        }
+    }
+
+    function copyCode(code) {
+        navigator.clipboard.writeText(code).then(function() {
+            // Optional: Show a tooltip or toast
+            // For now, let's just use a simple method or updating the button text temporarily if possible.
+            // Or better, show a toast.
+            // Since we don't have a toast container ready, maybe just alert or console.
+            // Or create a temporary tooltip.
+            alert("Đã sao chép mã: " + code);
+        }, function(err) {
+            console.error('Could not copy text: ', err);
+        });
+    }
+
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+

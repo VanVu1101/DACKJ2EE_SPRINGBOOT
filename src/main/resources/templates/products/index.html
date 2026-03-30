@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/public-layout :: head}"></head>
+<body class="d-flex flex-column min-vh-100">
+    <nav th:replace="~{fragments/public-layout :: navbar('home')}"></nav>
+
+    <div class="container mt-4 mb-5 flex-grow-1">
+        <div th:if="${message}" class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            <i class="bi bi-check-circle me-2"></i><span th:text="${message}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <!-- Filter & Search Bar -->
+        <div class="card border-0 shadow-sm mb-4 rounded-4" style="overflow: visible; position: relative; z-index: 10;">
+            <div class="card-body bg-white p-4" style="overflow: visible;">
+                <h5 class="fw-bold mb-3 text-secondary"><i class="bi bi-sliders me-2"></i>Bộ lọc tìm kiếm</h5>
+                <form action="/products" method="get" class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold text-muted small">Từ khóa</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                            <input type="text" name="keyword" class="form-control border-start-0 bg-light"
+                                   th:value="${keyword}" placeholder="Tìm tên sản phẩm...">
+                        </div>
+                    </div>
+
+                    <div class="col-md-3" style="position: relative; z-index: 1050;">
+                        <label class="form-label fw-semibold text-muted small">Danh mục</label>
+                        <div class="dropdown">
+                            <button class="btn btn-light border w-100 text-start d-flex justify-content-between align-items-center bg-light"
+                                    type="button" data-bs-toggle="dropdown" aria-expanded="false" id="catDropdownBtn">
+                                <span class="small text-truncate" id="catDropdownLabel">Tất cả danh mục</span>
+                                <i class="bi bi-chevron-down small text-muted"></i>
+                            </button>
+                            <div class="dropdown-menu w-100 p-2 shadow border-0 rounded-3" style="max-height: 300px; overflow-y: auto;">
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" onchange="toggleAllCats(this)" id="checkAllCats">
+                                    <label class="form-check-label small fw-bold" for="checkAllCats">Chọn tất cả</label>
+                                </div>
+                                <div class="dropdown-divider my-1"></div>
+                                <div class="form-check py-1" th:each="c : ${categories}">
+                                    <input class="form-check-input cat-checkbox" type="checkbox" name="categoryIds"
+                                           th:value="${c.id}" th:id="${'cat-' + c.id}"
+                                           th:checked="${categoryIds != null && categoryIds.contains(c.id)}"
+                                           onchange="updateCatLabel()">
+                                    <label class="form-check-label small" th:for="${'cat-' + c.id}" th:text="${c.name}"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold text-muted small">Khoảng giá</label>
+                        <div class="input-group">
+                            <input type="number" name="minPrice" class="form-control bg-light"
+                                   th:value="${minPrice}" placeholder="Từ">
+                            <span class="input-group-text bg-white border-0 text-muted px-2">-</span>
+                            <input type="number" name="maxPrice" class="form-control bg-light"
+                                   th:value="${maxPrice}" placeholder="Đến">
+                        </div>
+                    </div>
+
+                    <div class="col-md-2 d-flex align-items-end">
+                        <div class="d-flex w-100 gap-2">
+                            <button type="submit" class="btn btn-primary w-100 fw-bold" id="filterBtn">
+                                Lọc
+                            </button>
+                            <a href="/products" class="btn btn-light border" title="Xóa bộ lọc">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Product Grid Section -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="fw-bold text-dark m-0">Tất cả sản phẩm</h4>
+            <div class="d-flex align-items-center">
+                <span class="text-muted me-2 small d-none d-md-inline">Sắp xếp theo:</span>
+                <form action="/products" method="get" id="sortForm">
+                    <!-- Preserve filters -->
+                    <input type="hidden" name="keyword" th:value="${keyword}" th:if="${keyword}">
+                    <th:block th:if="${categoryIds != null}">
+                         <input type="hidden" name="categoryIds" th:each="cid : ${categoryIds}" th:value="${cid}">
+                    </th:block>
+                    <input type="hidden" name="minPrice" th:value="${minPrice}" th:if="${minPrice}">
+                    <input type="hidden" name="maxPrice" th:value="${maxPrice}" th:if="${maxPrice}">
+
+                    <select name="sort" class="form-select form-select-sm border-0 shadow-sm bg-white"
+                            style="min-width: 150px;" onchange="submitFilter()">
+                        <option value="id_desc" th:selected="${sort == 'id_desc'}">Mới nhất</option>
+                        <option value="price_asc" th:selected="${sort == 'price_asc'}">Giá thấp đến cao</option>
+                        <option value="price_desc" th:selected="${sort == 'price_desc'}">Giá cao đến thấp</option>
+                        <option value="name_asc" th:selected="${sort == 'name_asc'}">Tên A-Z</option>
+                        <option value="name_desc" th:selected="${sort == 'name_desc'}">Tên Z-A</option>
+                        <option value="best_selling" th:selected="${sort == 'best_selling'}">Bán chạy nhất</option>
+                    </select>
+                </form>
+            </div>
+        </div>
+
+        <!-- Products Fragment Container -->
+        <div id="productGridContainer">
+             <th:block th:replace="~{products/list-fragment :: product-grid}"></th:block>
+        </div>
+    </div>
+
+    <footer th:replace="~{fragments/public-layout :: footer}"></footer>
+    <th:block th:replace="~{fragments/public-layout :: scripts}"></th:block>
+
+    <script>
+        // Ajax Filter Logic
+        const filterForm = document.querySelector('form[action="/products"]');
+        const sortForm = document.getElementById('sortForm');
+        const productGridContainer = document.getElementById('productGridContainer');
+        const filterBtn = document.getElementById('filterBtn');
+
+        // Function to fetch products via Ajax
+        async function fetchProducts(url) {
+            // Show loading state
+            productGridContainer.style.opacity = '0.5';
+
+            try {
+                const response = await fetch(url, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+
+                if (response.ok) {
+                    const html = await response.text();
+                    productGridContainer.innerHTML = html;
+                    // Update URL without reload
+                    window.history.pushState({}, '', url);
+
+                    // Re-bind pagination links
+                    bindPaginationLinks();
+                } else {
+                    console.error('Failed to fetch products');
+                    window.location.href = url; // Fallback
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                window.location.href = url; // Fallback
+            } finally {
+                productGridContainer.style.opacity = '1';
+            }
+        }
+
+        // Handle Filter Form Submit
+        if (filterForm) {
+            filterForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                const params = new URLSearchParams(formData);
+
+                // Add sort param if exists
+                if (sortForm) {
+                    const sortVal = sortForm.querySelector('select[name="sort"]').value;
+                    if(sortVal) params.append('sort', sortVal);
+                }
+
+                fetchProducts('/products?' + params.toString());
+            });
+        }
+
+        // Handle Sort Change
+        function submitFilter() {
+             // Instead of submitting sortForm directly, we trigger a fetch
+             // But we need to merge filter params + sort param
+             const filterData = new FormData(filterForm);
+             const params = new URLSearchParams(filterData);
+
+             // Update sort param
+             const sortVal = sortForm.querySelector('select[name="sort"]').value;
+             params.set('sort', sortVal);
+             params.set('page', '0'); // Reset to page 0 on sort change
+
+             fetchProducts('/products?' + params.toString());
+        }
+
+        // Handle Pagination Links
+        function bindPaginationLinks() {
+            document.querySelectorAll('.ajax-page-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    fetchProducts(this.href);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            });
+        }
+
+        // Initial binding
+        document.addEventListener('DOMContentLoaded', bindPaginationLinks);
+
+        // Wrapper for favorite to avoid breaking change if needed
+        // (Function `toggleFavorite` logic remains same)
+        async function toggleFavorite(btn, productId) {
+             if(event) {
+                 event.preventDefault();
+                 event.stopPropagation();
+             }
+
+            try {
+                const response = await fetch('/interaction/favorite/' + productId, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                if (response.ok) {
+                    const icon = btn.querySelector('i');
+                    if (icon.classList.contains('text-secondary')) {
+                        icon.classList.remove('text-secondary', 'opacity-50');
+                        icon.classList.add('text-danger');
+                        btn.title = "Bỏ thích";
+                    } else {
+                        icon.classList.remove('text-danger');
+                        icon.classList.add('text-secondary', 'opacity-50');
+                        btn.title = "Yêu thích";
+                    }
+                    // Optional: Add a small animation effect
+                    icon.style.transform = "scale(1.2)";
+                    setTimeout(() => icon.style.transform = "scale(1)", 200);
+                } else {
+                    if (response.status === 401) {
+                        if(confirm('Vui lòng đăng nhập để thực hiện chức năng này.\nBạn có muốn đến trang đăng nhập không?')) {
+                             window.location.href = '/login';
+                        }
+                    } else {
+                        alert('Có lỗi xảy ra.');
+                    }
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        // --- Category Dropdown Logic ---
+        function toggleAllCats(source) {
+            const checkboxes = document.querySelectorAll('.cat-checkbox');
+            checkboxes.forEach(cb => cb.checked = source.checked);
+            updateCatLabel();
+        }
+
+        function updateCatLabel() {
+            const checkedCount = document.querySelectorAll('.cat-checkbox:checked').length;
+            const label = document.getElementById('catDropdownLabel');
+            const total = document.querySelectorAll('.cat-checkbox').length;
+
+            if (checkedCount === 0 || checkedCount === total) {
+                label.innerText = 'Tất cả danh mục';
+                document.getElementById('checkAllCats').checked = (checkedCount === total);
+            } else {
+                label.innerText = `Đã chọn ${checkedCount} danh mục`;
+                document.getElementById('checkAllCats').checked = false;
+            }
+        }
+
+        // Initialize label on load
+        document.addEventListener('DOMContentLoaded', updateCatLabel);
+    </script>
+</body>
+</html>
+

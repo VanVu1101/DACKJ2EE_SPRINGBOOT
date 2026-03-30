@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{admin/fragments/layout :: head('Admin Dashboard')}"></head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">Admin Dashboard</a>
+            <div class="d-flex align-items-center gap-3">
+                <span class="text-white" th:if="${isAuthenticated}" th:text="${'Xin chào, ' + currentUsername}"></span>
+                <form th:action="@{/logout}" method="post" class="m-0">
+                    <button type="submit" class="btn btn-outline-light btn-sm">Đăng xuất</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <h2 class="text-center mb-5">Chào mừng đến với trang quản trị</h2>
+
+        <!-- Stats Row -->
+        <div class="row g-4 justify-content-center mb-5">
+            <div class="col-md-3">
+                <div class="card text-white bg-primary shadow h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-title mb-0">Sản Phẩm</h6>
+                                <h2 class="my-2" th:text="${productCount}">0</h2>
+                            </div>
+                            <i class="bi bi-box-seam fs-1 opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-success shadow h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-title mb-0">Doanh Thu</h6>
+                                <h2 class="my-2" th:text="${#numbers.formatDecimal(totalRevenue, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</h2>
+                            </div>
+                            <i class="bi bi-currency-dollar fs-1 opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-warning shadow h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-title mb-0">Đơn Hàng</h6>
+                                <h2 class="my-2" th:text="${orderCount}">0</h2>
+                            </div>
+                            <i class="bi bi-receipt fs-1 opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-info shadow h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-title mb-0">Người Dùng</h6>
+                                <h2 class="my-2" th:text="${userCount}">0</h2>
+                            </div>
+                            <i class="bi bi-people fs-1 opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card text-white bg-secondary shadow h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-title mb-0">Đánh Giá</h6>
+                                <h2 class="my-2" th:text="${reviewCount}">0</h2>
+                            </div>
+                            <i class="bi bi-chat-left-text fs-1 opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts & Recent Orders -->
+        <div class="row g-4 mb-5">
+            <div class="col-lg-8">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="card-title mb-0 fw-bold"><i class="bi bi-graph-up me-2"></i>Doanh Thu 7 Ngày Gần Nhất</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0 fw-bold"><i class="bi bi-clock-history me-2"></i>Đơn Hàng Mới</h5>
+                        <a href="/admin/orders" class="btn btn-sm btn-outline-primary">Xem tất cả</a>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush">
+                            <a th:each="order : ${recentOrders}" th:href="@{/admin/orders}" class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1 fw-bold text-primary">#<span th:text="${order.id}"></span></h6>
+                                    <small class="text-muted" th:text="${#temporals.format(order.createdAt, 'dd/MM HH:mm')}"></small>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mt-1">
+                                    <span class="small" th:text="${order.customerName}"></span>
+                                    <span class="badge rounded-pill"
+                                          th:classappend="${order.status.name() == 'COMPLETED' ? 'bg-success' : (order.status.name() == 'CANCELLED' ? 'bg-danger' : 'bg-secondary')}"
+                                          style="font-size: 0.7rem;"
+                                          th:text="${order.status}"></span>
+                                </div>
+                                <div class="mt-1 text-end fw-bold small text-dark"
+                                     th:text="${#numbers.formatDecimal(order.total, 0, 'COMMA', 0, 'POINT')} + ' đ'"></div>
+                            </a>
+                            <div th:if="${recentOrders.isEmpty()}" class="p-3 text-center text-muted small">
+                                Chưa có đơn hàng nào
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Advanced Stats Charts -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="card-title mb-0 fw-bold">Trạng thái đơn hàng</h5>
+                    </div>
+                    <div class="card-body">
+                         <canvas id="orderStatusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white py-3">
+                         <h5 class="card-title mb-0 fw-bold">Top 5 Sản phẩm bán chạy</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="topProductsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                 <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="card-title mb-0 fw-bold">Doanh thu theo danh mục</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="revenueCategoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+            <!-- Quản lý Sản phẩm -->
+            <div class="col-md-3">
+                <div class="card h-100 text-center shadow-sm">
+                    <div class="card-body d-flex flex-column justify-content-center align-items-center py-5">
+                        <h4 class="card-title mb-4">Sản Phẩm</h4>
+                        <p class="card-text text-muted mb-4">Quản lý danh sách sản phẩm, thêm, sửa, xóa.</p>
+                        <a href="/admin/products" class="btn btn-primary w-75 stretched-link">Truy cập</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quản lý Danh mục -->
+            <div class="col-md-3">
+                <div class="card h-100 text-center shadow-sm">
+                    <div class="card-body d-flex flex-column justify-content-center align-items-center py-5">
+                        <h4 class="card-title mb-4">Danh Mục</h4>
+                        <p class="card-text text-muted mb-4">Quản lý các loại sản phẩm, cập nhật danh mục.</p>
+                        <a href="/admin/categories" class="btn btn-success w-75 stretched-link">Truy cập</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quản lý Đơn hàng -->
+            <div class="col-md-3">
+                <div class="card h-100 text-center shadow-sm">
+                    <div class="card-body d-flex flex-column justify-content-center align-items-center py-5">
+                        <h4 class="card-title mb-4">Đơn Hàng</h4>
+                        <p class="card-text text-muted mb-4">Xem và xử lý các đơn đặt hàng từ khách.</p>
+                        <a href="/admin/orders" class="btn btn-warning w-75 stretched-link">Truy cập</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quản lý Người dùng -->
+            <div class="col-md-3">
+                <div class="card h-100 text-center shadow-sm">
+                    <div class="card-body d-flex flex-column justify-content-center align-items-center py-5">
+                        <h4 class="card-title mb-4">Người Dùng</h4>
+                        <p class="card-text text-muted mb-4">Quản lý tài khoản người dùng và quản trị viên.</p>
+                        <a href="/admin/users" class="btn btn-info w-75 stretched-link">Truy cập</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quản lý Mã giảm giá -->
+            <div class="col-md-3">
+                <div class="card h-100 text-center shadow-sm">
+                    <div class="card-body d-flex flex-column justify-content-center align-items-center py-5">
+                        <h4 class="card-title mb-4">Mã Giảm Giá</h4>
+                        <p class="card-text text-muted mb-4">Tạo và quản lý các mã voucher khuyến mãi.</p>
+                        <a href="/admin/vouchers" class="btn btn-danger w-75 stretched-link">Truy cập</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quản lý Đánh giá -->
+            <div class="col-md-3">
+                <div class="card h-100 text-center shadow-sm">
+                    <div class="card-body d-flex flex-column justify-content-center align-items-center py-5">
+                        <h4 class="card-title mb-4">Đánh Giá</h4>
+                        <p class="card-text text-muted mb-4">Quản lý các đánh giá của khách hàng.</p>
+                        <a href="/admin/reviews" class="btn btn-secondary w-75 stretched-link">Truy cập</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-5">
+            <a href="/" class="btn btn-outline-secondary">Về Trang Chủ Shop</a>
+        </div>
+    </div>
+
+    <th:block th:replace="~{admin/fragments/layout :: scripts}"></th:block>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        document.addEventListener("DOMContentLoaded", function () {
+            const chartData = {
+                labels: /*[[${chartDates}]]*/ [],
+                datasets: [{
+                    label: 'Doanh thu (VNĐ)',
+                    data: /*[[${chartRevenues}]]*/ [],
+                    backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    fill: true
+                }]
+            };
+
+            const config = {
+                type: 'line',
+                data: chartData,
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'top' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(context.parsed.y);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumSignificantDigits: 3 }).format(value);
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+            new Chart(ctx, config);
+
+            // --- Advanced Charts ---
+
+            // 1. Order Status Pie Chart
+            const statusCtx = document.getElementById('orderStatusChart').getContext('2d');
+            new Chart(statusCtx, {
+                type: 'pie',
+                data: {
+                    labels: /*[[${statusLabels}]]*/ [],
+                    datasets: [{
+                        data: /*[[${statusData}]]*/ [],
+                        backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#C9CBCF'],
+                    }]
+                },
+                options: { responsive: true }
+            });
+
+            // 2. Top Products Bar Chart
+            const productsCtx = document.getElementById('topProductsChart').getContext('2d');
+            new Chart(productsCtx, {
+                type: 'bar',
+                data: {
+                    labels: /*[[${productLabels}]]*/ [],
+                    datasets: [{
+                        label: 'Số lượng đã bán',
+                        data: /*[[${productData}]]*/ [],
+                        backgroundColor: 'rgba(75, 192, 192, 0.6)',
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+
+            // 3. Revenue Category Bar Chart
+            const categoryCtx = document.getElementById('revenueCategoryChart').getContext('2d');
+            new Chart(categoryCtx, {
+                type: 'bar',
+                data: {
+                    labels: /*[[${categoryLabels}]]*/ [],
+                    datasets: [{
+                        label: 'Doanh thu',
+                        data: /*[[${categoryData}]]*/ [],
+                        backgroundColor: 'rgba(153, 102, 255, 0.6)',
+                        borderColor: 'rgba(153, 102, 255, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                             ticks: {
+                                callback: function(value) {
+                                    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumSignificantDigits: 3 }).format(value);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+        /*]]>*/
+    </script>
+</body>
+</html>
+

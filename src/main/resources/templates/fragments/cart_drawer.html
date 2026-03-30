@@ -1,0 +1,46 @@
+
+<div class="offcanvas-header border-bottom">
+    <h5 class="offcanvas-title text-uppercase fw-bold" id="cartDrawerLabel">Giỏ hàng</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+</div>
+<div class="offcanvas-body p-0 d-flex flex-column">
+    <div class="bg-light p-3 text-center small text-success border-bottom">
+        <i class="bi bi-check-circle-fill me-1"></i> Miễn phí vận chuyển mọi đơn hàng
+    </div>
+
+    <div class="overflow-auto flex-grow-1 p-3" style="max-height: 65vh;">
+        <div th:if="${cartItems.isEmpty()}" class="text-center py-5">
+            <i class="bi bi-cart-x fs-1 text-muted"></i>
+            <p class="mt-2">Giỏ hàng đang trống</p>
+        </div>
+
+        <div th:each="item : ${cartItems}" class="d-flex mb-3 pb-3 border-bottom">
+            <div class="flex-shrink-0" style="width: 80px;">
+                <img th:if="${item.product.image != null and !#strings.isEmpty(item.product.image)}"
+                     th:src="@{${item.product.image.startsWith('/uploads/') ? item.product.image : '/uploads/' + item.product.image}}"
+                     class="img-fluid rounded" alt="Product">
+                <div th:if="${item.product.image == null or #strings.isEmpty(item.product.image)}"
+                     class="bg-light d-flex align-items-center justify-content-center text-muted rounded" style="height: 100px;">
+                    <i class="bi bi-image"></i>
+                </div>
+            </div>
+            <div class="flex-grow-1 ms-3">
+                <h6 class="mb-1 text-truncate" style="max-width: 200px;" th:text="${item.product.name}">Tên SP</h6>
+                <div class="small text-muted mb-2">Size: <span th:text="${item.size}">M</span></div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="fw-bold" th:text="${#numbers.formatDecimal(item.product.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+                    <span class="badge bg-light text-dark border">x <span th:text="${item.quantity}"></span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="border-top p-3 bg-white mt-auto">
+        <div class="d-flex justify-content-between mb-3">
+            <span class="fw-bold text-uppercase">Tổng:</span>
+            <span class="fw-bold" th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+        </div>
+        <a href="/cart" class="btn btn-dark w-100 py-2 text-uppercase fw-bold rounded-0">Xem giỏ hàng</a>
+    </div>
+</div>
+

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments/layout :: head('Tạo mã giảm giá')}"></head>
+<body>
+<nav th:replace="~{admin/fragments/layout :: navbar('vouchers')}"></nav>
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3 border-bottom-0">
+                    <h4 class="mb-0 fw-bold text-center" th:text="${voucher.id == null ? 'Tạo Mã Giảm Giá Mới' : 'Cập Nhật Mã Giảm Giá'}"></h4>
+                </div>
+                <div class="card-body">
+                    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                         <span th:text="${error}"></span>
+                         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <form th:action="@{/admin/vouchers/save}" th:object="${voucher}" method="post">
+                        <input type="hidden" th:field="*{id}">
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Mã Code (Ví dụ: SALE50)</label>
+                            <input type="text" th:field="*{code}" class="form-control text-uppercase" required
+                                   th:readonly="${voucher.id != null}"
+                                   pattern="[A-Za-z0-9]+" title="Chỉ dùng chữ cái và số, không dấu cách" placeholder="Nhập mã code...">
+                            <small class="text-muted">Mã phải là duy nhất và không chứa ký tự đặc biệt.</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Mô tả ngắn</label>
+                            <input type="text" th:field="*{description}" class="form-control" required placeholder="Ví dụ: Giảm 50% cho đơn hàng đầu tiên">
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Loại giảm giá</label>
+                                <select th:field="*{discountType}" class="form-select">
+                                    <option value="PERCENTAGE">Theo Phần Trăm (%)</option>
+                                    <option value="AMOUNT">Theo Số Tiền (VNĐ)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Giá trị giảm</label>
+                                <div class="input-group">
+                                    <input type="number" th:field="*{discountValue}" class="form-control" required min="0">
+                                    <span class="input-group-text bg-light">VNĐ / %</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Đơn hàng tối thiểu (VNĐ)</label>
+                                <input type="number" th:field="*{minOrderAmount}" class="form-control" required min="0" value="0">
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Giới hạn sử dụng</label>
+                                <input type="number" th:field="*{usageLimit}" class="form-control" required min="1" value="100">
+                                <small class="text-muted d-block mt-1">Số lần tối đa mã này có thể được dùng.</small>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Hạn sử dụng</label>
+                            <input type="date" th:field="*{expirationDate}" class="form-control" required>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                            <a href="/admin/vouchers" class="btn btn-secondary">Hủy bỏ</a>
+                            <button type="submit" class="btn btn-primary px-4">Lưu mã giảm giá</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{admin/fragments/layout :: scripts}"></th:block>
+</body>
+</html>
+

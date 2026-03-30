@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments/layout :: head('Quản lý mã giảm giá')}"></head>
+<body>
+<nav th:replace="~{admin/fragments/layout :: navbar('vouchers')}"></nav>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Quản lý mã giảm giá</h2>
+        <a href="/admin/vouchers/create" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Tạo mã mới
+        </a>
+    </div>
+
+    <div th:if="${message}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <span th:text="${message}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <table class="table table-striped table-hover align-middle mb-0">
+                <thead class="table-dark">
+                <tr>
+                    <th>Code</th>
+                    <th>Mô tả</th>
+                    <th>Giá trị</th>
+                    <th>Đơn tối thiểu</th>
+                    <th class="text-center">Đã dùng/Giới hạn</th>
+                    <th>Hạn dùng</th>
+                    <th style="width: 150px;">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="voucher : ${vouchers}">
+                    <td>
+                        <span class="badge bg-light text-dark border fw-bold" th:text="${voucher.code}"></span>
+                    </td>
+                    <td>
+                        <div class="small text-muted" th:text="${voucher.description}"></div>
+                    </td>
+                    <td class="fw-bold text-primary">
+                        <span th:if="${voucher.discountType == 'PERCENTAGE'}" th:text="${#numbers.formatInteger(voucher.discountValue, 0) + '%'}"></span>
+                        <span th:if="${voucher.discountType == 'AMOUNT'}" th:text="${#numbers.formatDecimal(voucher.discountValue, 0, 'COMMA', 0, 'POINT') + ' đ'}"></span>
+                    </td>
+                    <td>
+                         <small th:text="${#numbers.formatDecimal(voucher.minOrderAmount, 0, 'COMMA', 0, 'POINT') + ' đ'}"></small>
+                    </td>
+                    <td class="text-center">
+                        <span class="badge"
+                              th:classappend="${voucher.usedCount >= voucher.usageLimit ? 'bg-danger' : 'bg-success'}"
+                              th:text="${voucher.usedCount + ' / ' + voucher.usageLimit}"></span>
+                    </td>
+                    <td>
+                        <div th:if="${voucher.expirationDate != null}">
+                            <span th:text="${#temporals.format(voucher.expirationDate, 'dd/MM/yyyy')}"></span>
+                            <i th:if="${voucher.expirationDate.isBefore(T(java.time.LocalDate).now())}"
+                               class="bi bi-exclamation-triangle-fill text-danger ms-1" title="Đã hết hạn"></i>
+                        </div>
+                        <span th:unless="${voucher.expirationDate != null}" class="text-muted small">Vô thời hạn</span>
+                    </td>
+                    <td>
+                        <a th:href="@{/admin/vouchers/edit/{id}(id=${voucher.id})}" class="btn btn-sm btn-warning text-white" title="Sửa">
+                            <i class="bi bi-pencil-square"></i>
+                        </a>
+                        <a th:href="@{/admin/vouchers/delete/{id}(id=${voucher.id})}"
+                           class="btn btn-sm btn-danger ms-1"
+                           onclick="return confirm('Bạn có chắc muốn xóa mã này?')" title="Xóa">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                <tr th:if="${vouchers.isEmpty()}">
+                    <td colspan="7" class="text-center py-5 text-muted">
+                        <i class="bi bi-ticket-perforated display-4 d-block mb-3"></i>
+                        Chưa có mã giảm giá nào.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{admin/fragments/layout :: scripts}"></th:block>
+</body>
+</html>
+
