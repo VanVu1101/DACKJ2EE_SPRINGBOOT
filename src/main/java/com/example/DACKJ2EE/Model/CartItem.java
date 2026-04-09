@@ -33,6 +33,9 @@ public class CartItem {
     }
 
     public double getSubtotal() {
+        if (product == null) {
+            return 0;
+        }
         return product.getPrice() * quantity;
     }
 }

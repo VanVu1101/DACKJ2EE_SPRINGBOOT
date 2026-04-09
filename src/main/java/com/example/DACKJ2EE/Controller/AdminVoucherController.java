@@ -33,6 +33,23 @@ public class AdminVoucherController {
 
     @PostMapping("/save")
     public String saveVoucher(@ModelAttribute Voucher voucher, RedirectAttributes attributes) {
+        if (voucher.getCode() != null) {
+            voucher.setCode(voucher.getCode().trim().toUpperCase());
+        }
+
+        if (voucher.getUsageLimit() <= 0) {
+            attributes.addFlashAttribute("error", "Gioi han tong luot dung phai lon hon 0.");
+            return voucher.getId() == null ? "redirect:/admin/vouchers/create" : "redirect:/admin/vouchers/edit/" + voucher.getId();
+        }
+        if (voucher.getPerUserLimit() <= 0) {
+            attributes.addFlashAttribute("error", "Gioi han theo user phai lon hon 0.");
+            return voucher.getId() == null ? "redirect:/admin/vouchers/create" : "redirect:/admin/vouchers/edit/" + voucher.getId();
+        }
+        if (voucher.getMinOrderAmount() < 0 || voucher.getDiscountValue() < 0) {
+            attributes.addFlashAttribute("error", "Gia tri giam va don toi thieu khong duoc am.");
+            return voucher.getId() == null ? "redirect:/admin/vouchers/create" : "redirect:/admin/vouchers/edit/" + voucher.getId();
+        }
+
         if (voucher.getId() == null) {
             // Check if code exists on create
             if (voucherRepository.findByCode(voucher.getCode()).isPresent()) {

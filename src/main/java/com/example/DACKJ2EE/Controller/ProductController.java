@@ -1,14 +1,18 @@
 package com.example.DACKJ2EE.Controller;
 
 import com.example.DACKJ2EE.Model.Product;
+import com.example.DACKJ2EE.Repository.VoucherRepository;
 import com.example.DACKJ2EE.Service.CategoryService;
 import com.example.DACKJ2EE.Service.ProductService;
+import com.example.DACKJ2EE.Service.RecommendationService;
 import com.example.DACKJ2EE.Service.ReviewService;
 import com.example.DACKJ2EE.Service.UserService;
+import com.example.DACKJ2EE.Service.FlashSaleService;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -20,6 +24,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 @Controller
 @RequestMapping("/products")
@@ -29,15 +34,24 @@ public class ProductController {
     private final CategoryService categoryService;
     private final UserService userService;
     private final ReviewService reviewService;
+    private final RecommendationService recommendationService;
+    private final FlashSaleService flashSaleService;
+    private final VoucherRepository voucherRepository;
 
     public ProductController(ProductService productService,
                              CategoryService categoryService,
                              UserService userService,
-                             ReviewService reviewService) {
+                             ReviewService reviewService,
+                             RecommendationService recommendationService,
+                             FlashSaleService flashSaleService,
+                             VoucherRepository voucherRepository) {
         this.productService = productService;
         this.categoryService = categoryService;
         this.userService = userService;
         this.reviewService = reviewService;
+        this.recommendationService = recommendationService;
+        this.flashSaleService = flashSaleService;
+        this.voucherRepository = voucherRepository;
     }
 
     @GetMapping({"", "/"})
@@ -68,10 +82,6 @@ public class ProductController {
             sortField = "name";
             sortDirection = Sort.Direction.DESC;
         } else if (sort.equals("best_selling")) {
-            // Note: For true "Best Selling", we need to join order details.
-            // As a fallback for this assignment scope, we can use reviewCount or simply id_desc
-            // If we want real implementation, we need custom repository method.
-            // Let's use reviewCount as a proxy for popularity if available, or just id_desc.
             sortField = "soldCount";
             sortDirection = Sort.Direction.DESC;
         }
@@ -96,26 +106,56 @@ public class ProductController {
             return "products/list-fragment :: product-grid";
         }
 
+        addFlashSaleAttrs(model);
         return "products/index";
     }
 
+    @GetMapping("/suggestions")
+    @ResponseBody
+    public List<ProductService.SearchSuggestion> suggestions(
+            @RequestParam("q") String query,
+            @RequestParam(value = "limit", defaultValue = "8") int limit) {
+        return productService.getSearchSuggestions(query, limit);
+    }
+
     @GetMapping("/{id}")
-    public String productDetail(@PathVariable Long id, Model model, Authentication authentication) {
+    public String productDetail(@PathVariable Long id,
+                                Model model,
+                                Authentication authentication,
+                                HttpSession session) {
         Optional<Product> productOpt = productService.getProductById(id);
         if (productOpt.isEmpty()) {
             return "redirect:/products";
         }
         Product product = productOpt.get();
+        recommendationService.trackViewedProduct(session, product.getId());
 
         model.addAttribute("product", product);
-        model.addAttribute("relatedProducts", productService.getRelatedProducts(product.getCategory().getId(), product.getId()));
+        model.addAttribute("relatedProducts", product.getCategory() != null
+                ? productService.getRelatedProducts(product.getCategory().getId(), product.getId())
+                : Collections.emptyList());
         model.addAttribute("reviews", reviewService.getReviewsByProduct(id));
+        model.addAttribute("vouchers", voucherRepository.findAll());
+        model.addAttribute("alsoBoughtRecommendations", recommendationService.getAlsoBoughtRecommendationCards(id, 4));
 
-        if (authentication != null && authentication.isAuthenticated()) {
-             model.addAttribute("favoriteIds", userService.getFavoriteProductIds(authentication.getName()));
+        String username = authentication != null && authentication.isAuthenticated() ? authentication.getName() : null;
+        model.addAttribute("forYouRecommendations", recommendationService.getForYouRecommendationCards(username, session, id, 4));
+
+        if (username != null) {
+            model.addAttribute("favoriteIds", userService.getFavoriteProductIds(username));
         }
 
+        addFlashSaleAttrs(model);
         return "products/detail";
+    }
+
+    private void addFlashSaleAttrs(Model model) {
+        FlashSaleService.FlashSaleView view = flashSaleService.getFlashSaleView();
+        model.addAttribute("flashSaleEnabled", view.enabled());
+        model.addAttribute("flashSaleActive", view.active());
+        model.addAttribute("flashSaleTitle", view.title());
+        model.addAttribute("flashSaleCountdownPrefix", view.countdownPrefix());
+        model.addAttribute("flashSaleTargetIso", view.targetIso());
     }
 
     // removed admin methods

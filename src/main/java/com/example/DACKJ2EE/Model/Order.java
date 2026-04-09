@@ -17,9 +17,29 @@ public class Order {
     private String address;
     private String phone;
     private double total;
+    private String voucherCode;
 
     @Column(name = "payment_method")
     private String paymentMethod = "COD"; // Default to Cash on Delivery
+
+    @Column(name = "paypal_order_id", length = 100)
+    private String paypalOrderId;
+
+    // So diem da dung de giam gia trong don nay.
+    @Column(name = "loyalty_points_used")
+    private int loyaltyPointsUsed = 0;
+
+    // So tien duoc giam tu loyalty point.
+    @Column(name = "loyalty_discount_amount")
+    private double loyaltyDiscountAmount = 0;
+
+    // So diem duoc cong khi don hoan tat.
+    @Column(name = "loyalty_points_earned")
+    private int loyaltyPointsEarned = 0;
+
+    // Danh dau da hoan diem de tranh hoan trung lap.
+    @Column(name = "loyalty_refunded", nullable = false)
+    private boolean loyaltyRefunded = false;
 
     @ManyToOne
     @JoinColumn(name = "user_id")
@@ -32,7 +52,7 @@ public class Order {
     private LocalDateTime createdAt = LocalDateTime.now();
 
     @Enumerated(EnumType.STRING)
-    private OrderStatus status = OrderStatus.PROCESSING;
+    private OrderStatus status = OrderStatus.PENDING;
 
     public Order() {
     }
@@ -82,12 +102,60 @@ public class Order {
         this.total = total;
     }
 
+    public String getVoucherCode() {
+        return voucherCode;
+    }
+
+    public void setVoucherCode(String voucherCode) {
+        this.voucherCode = voucherCode;
+    }
+
     public String getPaymentMethod() {
         return paymentMethod;
     }
 
     public void setPaymentMethod(String paymentMethod) {
         this.paymentMethod = paymentMethod;
+    }
+
+    public String getPaypalOrderId() {
+        return paypalOrderId;
+    }
+
+    public void setPaypalOrderId(String paypalOrderId) {
+        this.paypalOrderId = paypalOrderId;
+    }
+
+    public int getLoyaltyPointsUsed() {
+        return loyaltyPointsUsed;
+    }
+
+    public void setLoyaltyPointsUsed(int loyaltyPointsUsed) {
+        this.loyaltyPointsUsed = loyaltyPointsUsed;
+    }
+
+    public double getLoyaltyDiscountAmount() {
+        return loyaltyDiscountAmount;
+    }
+
+    public void setLoyaltyDiscountAmount(double loyaltyDiscountAmount) {
+        this.loyaltyDiscountAmount = loyaltyDiscountAmount;
+    }
+
+    public int getLoyaltyPointsEarned() {
+        return loyaltyPointsEarned;
+    }
+
+    public void setLoyaltyPointsEarned(int loyaltyPointsEarned) {
+        this.loyaltyPointsEarned = loyaltyPointsEarned;
+    }
+
+    public boolean isLoyaltyRefunded() {
+        return loyaltyRefunded;
+    }
+
+    public void setLoyaltyRefunded(boolean loyaltyRefunded) {
+        this.loyaltyRefunded = loyaltyRefunded;
     }
 
     public User getUser() {

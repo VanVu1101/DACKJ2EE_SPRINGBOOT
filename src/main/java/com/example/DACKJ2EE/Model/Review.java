@@ -24,6 +24,10 @@ public class Review {
     @CreationTimestamp
     private LocalDateTime createdAt;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private ReviewStatus status = ReviewStatus.PENDING;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;
@@ -32,4 +36,3 @@ public class Review {
     @JoinColumn(name = "product_id")
     private Product product;
 }
-

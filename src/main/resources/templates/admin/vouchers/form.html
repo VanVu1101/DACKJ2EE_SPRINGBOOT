@@ -56,10 +56,15 @@
                                 <input type="number" th:field="*{minOrderAmount}" class="form-control" required min="0" value="0">
                             </div>
 
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label fw-bold">Giới hạn sử dụng</label>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label fw-bold">Giới hạn tổng</label>
                                 <input type="number" th:field="*{usageLimit}" class="form-control" required min="1" value="100">
-                                <small class="text-muted d-block mt-1">Số lần tối đa mã này có thể được dùng.</small>
+                                <small class="text-muted d-block mt-1">Tổng số lần dùng mã.</small>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label fw-bold">Giới hạn/user</label>
+                                <input type="number" th:field="*{perUserLimit}" class="form-control" required min="1" value="1">
+                                <small class="text-muted d-block mt-1">Mỗi user được dùng tối đa.</small>
                             </div>
                         </div>
 

@@ -2,6 +2,7 @@ package com.example.DACKJ2EE.Service;
 
 import com.example.DACKJ2EE.Model.Order;
 import com.example.DACKJ2EE.Model.OrderDetail;
+import com.example.DACKJ2EE.Model.Review;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -80,6 +81,16 @@ public class EmailService {
                 + "<p>Liên kết này sẽ hết hạn sau 24 giờ.</p>"
                 + "<p>Nếu bạn không yêu cầu, vui lòng bỏ qua email này.</p>";
         
+        sendEmail(toEmail, subject, content);
+    }
+
+    @Async
+    public void sendReviewApprovedEmail(String toEmail, Review review) {
+        String productName = review.getProduct() != null ? review.getProduct().getName() : "san pham";
+        String subject = "Danh gia cua ban da duoc duyet";
+        String content = "<h3>Danh gia da duoc duyet!</h3>"
+                + "<p>Danh gia cua ban cho san pham <strong>" + productName + "</strong> da duoc admin duyet va hien thi cong khai.</p>"
+                + "<p>Cam on ban da chia se trai nghiem mua sam.</p>";
         sendEmail(toEmail, subject, content);
     }
 

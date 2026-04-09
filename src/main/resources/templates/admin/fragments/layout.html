@@ -66,8 +66,13 @@
     <div class="container-fluid">
         <a class="navbar-brand" href="/admin">Admin Panel</a>
 
-        <div class="d-flex align-items-center gap-3 ms-auto">
-             <a href="/admin" class="btn btn-outline-light btn-sm">
+        <div class="d-flex align-items-center gap-2 ms-auto">
+            <a href="/admin/loyalty/reports"
+               class="btn btn-sm"
+               th:classappend="${activeMenu == 'loyalty'} ? 'btn-warning' : 'btn-outline-warning'">
+                <i class="bi bi-stars me-1"></i>Loyalty Reports
+            </a>
+            <a href="/admin" class="btn btn-outline-light btn-sm">
                 &larr; Quay lại Dashboard
             </a>
             <span class="text-white" th:if="${isAuthenticated}" th:text="${'Xin chao, ' + currentUsername}"></span>

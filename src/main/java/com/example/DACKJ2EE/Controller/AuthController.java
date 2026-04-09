@@ -71,21 +71,24 @@ public class AuthController {
     }
 
     @PostMapping("/forgot-password")
-    public String processForgotPassword(@RequestParam("email") String email, Model model, HttpServletRequest request) {
-        String token = userService.generateResetToken(email);
+    public String processForgotPassword(@RequestParam("email") String emailOrUsername,
+                                        Model model,
+                                        HttpServletRequest request) {
+        // Cho phep nguoi dung nhap email hoac username de de tim tai khoan hon.
+        String token = userService.generateResetToken(emailOrUsername);
         if (token != null) {
-            // Updated email logic
             String appUrl = request.getScheme() + "://" + request.getServerName() + ":" + request.getServerPort();
             String resetLink = appUrl + "/reset-password?token=" + token;
 
             try {
-                emailService.sendResetPasswordEmail(email, resetLink);
-                model.addAttribute("message", "We have sent a reset password link to your email.");
+                String recipient = resolveResetRecipient(emailOrUsername);
+                emailService.sendResetPasswordEmail(recipient, resetLink);
+                model.addAttribute("message", "Đã gửi liên kết đặt lại mật khẩu. Vui lòng kiểm tra email.");
             } catch (Exception e) {
-                model.addAttribute("error", "Error sending email: " + e.getMessage());
+                model.addAttribute("error", "Không thể gửi email lúc này. Vui lòng thử lại sau.");
             }
         } else {
-            model.addAttribute("error", "Email not found.");
+            model.addAttribute("error", "Địa chỉ email này không liên kết với tài khoản nào hoặc username không tồn tại.");
         }
         return "forgot-password";
     }
@@ -94,7 +97,7 @@ public class AuthController {
     public String showResetPasswordForm(@RequestParam("token") String token, Model model) {
         User user = userService.findByResetToken(token);
         if (user == null) {
-            model.addAttribute("error", "Invalid or expired token.");
+            model.addAttribute("error", "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.");
             return "reset-password";
         }
         model.addAttribute("token", token);
@@ -108,18 +111,28 @@ public class AuthController {
                                        Model model) {
         User user = userService.findByResetToken(token);
         if (user == null) {
-            model.addAttribute("error", "Invalid or expired token.");
+            model.addAttribute("error", "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.");
             return "reset-password";
         }
 
         if (!password.equals(confirmPassword)) {
-            model.addAttribute("error", "Passwords do not match.");
+            model.addAttribute("error", "Mật khẩu xác nhận không khớp.");
             model.addAttribute("token", token);
             return "reset-password";
         }
 
         userService.changePassword(user, password);
-        model.addAttribute("message", "You have successfully changed your password.");
+        model.addAttribute("message", "Bạn đã đổi mật khẩu thành công.");
         return "login";
+    }
+
+    // Uu tien su dung email nhap vao; neu nhap username thi lay email gan voi username do.
+    private String resolveResetRecipient(String emailOrUsername) {
+        if (emailOrUsername != null && emailOrUsername.contains("@")) {
+            return emailOrUsername.trim();
+        }
+        return userService.findByUsername(emailOrUsername == null ? "" : emailOrUsername.trim())
+                .map(User::getEmail)
+                .orElse(emailOrUsername == null ? "" : emailOrUsername.trim());
     }
 }

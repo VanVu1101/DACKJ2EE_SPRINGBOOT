@@ -48,13 +48,16 @@ public class UserInteractionController {
         User user = userService.findByUsername(username).orElseThrow();
 
         try {
-            reviewService.addReview(user.getId(), productId, rating, comment);
-            redirectAttributes.addFlashAttribute("successMessage", "Review added successfully!");
+            var result = reviewService.addReview(user.getId(), productId, rating, comment);
+            if (result.updated()) {
+                redirectAttributes.addFlashAttribute("message", "Ban da cap nhat danh gia. Noi dung se duoc duyet lai.");
+            } else {
+                redirectAttributes.addFlashAttribute("message", "Danh gia da duoc gui va dang cho admin duyet.");
+            }
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Error adding review: " + e.getMessage());
+            redirectAttributes.addFlashAttribute("message", "Khong the gui danh gia: " + e.getMessage());
         }
 
-        return "redirect:/products/" + productId;
+        return "redirect:/product/" + productId;
     }
 }
-

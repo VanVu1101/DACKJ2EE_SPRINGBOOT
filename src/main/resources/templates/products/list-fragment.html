@@ -5,6 +5,11 @@
     <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
         <div class="col" th:each="product : ${products}">
             <div class="card h-100 border-0 shadow-sm product-card position-relative rounded-4 overflow-hidden">
+                <span class="badge bg-warning-subtle text-warning-emphasis border position-absolute top-0 start-0 m-3"
+                      style="z-index: 11;"
+                      th:attr="data-stock-badge=${product.id}"
+                      th:text="'Còn ' + ${product.quantity} + ' sản phẩm'">Còn 0 sản phẩm</span>
+
                 <!-- Wishlist Button -->
                 <button class="btn btn-light position-absolute top-0 end-0 m-3 rounded-circle shadow-sm p-0 d-flex align-items-center justify-content-center"
                         style="width: 35px; height: 35px; z-index: 10; transition: all 0.2s;"

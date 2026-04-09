@@ -48,6 +48,18 @@ public class User {
 
     private String resetToken;
 
+    // Diem loyalty hien co de doi uu dai.
+    @Column(nullable = false)
+    private int loyaltyPoints = 0;
+
+    // Tong diem loyalty tich luy dung de xep hang.
+    @Column(nullable = false)
+    private int loyaltyLifetimePoints = 0;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private MemberTier memberTier = MemberTier.BRONZE;
+
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
         name = "users_roles",

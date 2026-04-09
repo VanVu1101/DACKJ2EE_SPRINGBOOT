@@ -9,6 +9,10 @@ public class Cart {
     private final Map<String, CartItem> items = new LinkedHashMap<>();
     private Voucher voucher;
 
+    // Thong tin loyalty duoc luu theo session gio hang.
+    private int loyaltyPointsUsed;
+    private double loyaltyDiscountAmount;
+
     public Collection<CartItem> getItems() {
         return items.values();
     }
@@ -58,6 +62,8 @@ public class Cart {
     public void clear() {
         items.clear();
         voucher = null;
+        loyaltyPointsUsed = 0;
+        loyaltyDiscountAmount = 0;
     }
 
     public void setVoucher(Voucher voucher) {
@@ -68,13 +74,31 @@ public class Cart {
         return voucher;
     }
 
-    public double getDiscountAmount() {
+    public int getLoyaltyPointsUsed() {
+        return loyaltyPointsUsed;
+    }
+
+    public double getLoyaltyDiscountAmount() {
+        return loyaltyDiscountAmount;
+    }
+
+    public void applyLoyaltyDiscount(int pointsUsed, double discountAmount) {
+        this.loyaltyPointsUsed = Math.max(pointsUsed, 0);
+        this.loyaltyDiscountAmount = Math.max(discountAmount, 0);
+    }
+
+    public void clearLoyaltyDiscount() {
+        this.loyaltyPointsUsed = 0;
+        this.loyaltyDiscountAmount = 0;
+    }
+
+    public double getVoucherDiscountAmount() {
         if (voucher == null) {
             return 0;
         }
         double total = getTotalPrice();
         if (total < voucher.getMinOrderAmount()) {
-            return 0; // Voucher not applicable if minimum order not met
+            return 0;
         }
 
         if ("PERCENTAGE".equalsIgnoreCase(voucher.getDiscountType())) {
@@ -85,7 +109,16 @@ public class Cart {
         return 0;
     }
 
+    public double getDiscountAmount() {
+        return getVoucherDiscountAmount();
+    }
+
+    public double getTotalDiscountAmount() {
+        // Tong giam gia khong duoc vuot qua tong tien don.
+        return Math.min(getTotalPrice(), getVoucherDiscountAmount() + loyaltyDiscountAmount);
+    }
+
     public double getTotalPriceAfterDiscount() {
-        return Math.max(0, getTotalPrice() - getDiscountAmount());
+        return Math.max(0, getTotalPrice() - getTotalDiscountAmount());
     }
 }

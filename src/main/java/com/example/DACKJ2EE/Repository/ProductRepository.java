@@ -20,6 +20,9 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
 
     List<Product> findTop8ByOrderByIdDesc();
     List<Product> findTop8ByOrderByAverageRatingDesc();
+    List<Product> findTop12ByOrderBySoldCountDesc();
+    List<Product> findTop12ByOrderByAverageRatingDesc();
+    List<Product> findByIdIn(List<Long> ids);
 
     @Query(value = "SELECT * FROM product WHERE category_id = :categoryId AND id <> :productId ORDER BY RAND() LIMIT 4", nativeQuery = true)
     List<Product> findRelatedProducts(@Param("categoryId") Long categoryId, @Param("productId") Long productId);

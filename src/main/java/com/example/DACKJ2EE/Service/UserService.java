@@ -11,6 +11,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashSet;
 import java.util.Optional;
@@ -48,83 +49,44 @@ public class UserService implements UserDetailsService {
     @PostConstruct
     public void init() {
         try {
-            if (roleRepository.findByName("USER").isEmpty()) {
-                roleRepository.save(new Role("USER"));
-            }
-            if (roleRepository.findByName("ADMIN").isEmpty()) {
-                roleRepository.save(new Role("ADMIN"));
+            Role userRole = ensureRole("USER");
+            Role adminRole = ensureRole("ADMIN");
+
+            ensureAdminAccount(adminUsername, adminPassword, adminUsername + "@example.com", "0123456789", adminRole, userRole);
+            ensureAdminAccount(admin2Username, admin2Password, admin2Username + "@example.com", "0987654322", adminRole, userRole);
+
+            if (userRepository.findByUsername("user").isEmpty() && userRepository.findByEmail("user@example.com").isEmpty()) {
+                User user = new User();
+                user.setUsername("user");
+                user.setPassword(passwordEncoder.encode("user123"));
+                user.setEmail("user@example.com");
+                user.setPhone("0987654321");
+                Set<Role> roles = new HashSet<>();
+                roles.add(userRole);
+                user.setRoles(roles);
+                userRepository.save(user);
+                log.info("Default user created: user/user123");
             }
 
-            if (userRepository.findByUsername(adminUsername).isEmpty()) {
-                String adminEmail = adminUsername + "@example.com";
-                if (userRepository.findByEmail(adminEmail).isEmpty()) {
-                    User admin = new User();
-                    admin.setUsername(adminUsername);
-                    admin.setPassword(passwordEncoder.encode(adminPassword));
-                    admin.setEmail(adminEmail);
-                    admin.setPhone("0123456789");
-                    Set<Role> roles = new HashSet<>();
-                    roles.add(roleRepository.findByName("ADMIN").orElseThrow());
-                    roles.add(roleRepository.findByName("USER").orElseThrow());
-                    admin.setRoles(roles);
-                    userRepository.save(admin);
-                    log.info("Default admin created: {}", adminUsername);
-                } else {
-                    log.info("Admin email already exists");
+            // Ensure loyalty fields are always initialized for legacy users.
+            userRepository.findAll().forEach(existingUser -> {
+                boolean changed = false;
+                if (existingUser.getMemberTier() == null) {
+                    existingUser.setMemberTier(com.example.DACKJ2EE.Model.MemberTier.BRONZE);
+                    changed = true;
                 }
-            } else {
-                // Ensure admin password is correct (reset it)
-                User admin = userRepository.findByUsername(adminUsername).get();
-                admin.setPassword(passwordEncoder.encode(adminPassword));
-                userRepository.save(admin);
-                log.info("Admin password reset to default: {}", adminPassword);
-            }
-
-            // Create backup admin
-            if (userRepository.findByUsername("admin_backup").isEmpty()) {
-                 User backup = new User();
-                 backup.setUsername("admin_backup");
-                 backup.setPassword(passwordEncoder.encode("123456"));
-                 backup.setEmail("admin_backup@example.com");
-                 backup.setPhone("0000000000");
-                 Set<Role> roles = new HashSet<>();
-                 roles.add(roleRepository.findByName("ADMIN").orElseThrow());
-                 roles.add(roleRepository.findByName("USER").orElseThrow());
-                 backup.setRoles(roles);
-                 userRepository.save(backup);
-                 log.info("Backup admin created: admin_backup / 123456");
-            }
-
-            if (userRepository.findByUsername(admin2Username).isEmpty()) {
-                if (userRepository.findByEmail("admin2@example.com").isEmpty()) {
-                    User admin2 = new User();
-                    admin2.setUsername(admin2Username);
-                    admin2.setPassword(passwordEncoder.encode(admin2Password));
-                    admin2.setEmail("admin2@example.com");
-                    admin2.setPhone("0987654322");
-                    Set<Role> roles = new HashSet<>();
-                    roles.add(roleRepository.findByName("ADMIN").orElseThrow());
-                    roles.add(roleRepository.findByName("USER").orElseThrow());
-                    admin2.setRoles(roles);
-                    userRepository.save(admin2);
-                    log.info("Default admin2 created: {}", admin2Username);
+                if (existingUser.getLoyaltyPoints() < 0) {
+                    existingUser.setLoyaltyPoints(0);
+                    changed = true;
                 }
-            }
-
-            if (userRepository.findByUsername("user").isEmpty()) {
-                if (userRepository.findByEmail("user@example.com").isEmpty()) {
-                    User user = new User();
-                    user.setUsername("user");
-                    user.setPassword(passwordEncoder.encode("user123"));
-                    user.setEmail("user@example.com");
-                    user.setPhone("0987654321");
-                    Set<Role> roles = new HashSet<>();
-                    roles.add(roleRepository.findByName("USER").orElseThrow());
-                    user.setRoles(roles);
-                    userRepository.save(user);
-                    log.info("Default user created: user/user123");
+                if (existingUser.getLoyaltyLifetimePoints() < 0) {
+                    existingUser.setLoyaltyLifetimePoints(0);
+                    changed = true;
                 }
-            }
+                if (changed) {
+                    userRepository.save(existingUser);
+                }
+            });
         } catch (Exception e) {
             log.error("Error during initialization: ", e);
         }
@@ -219,18 +181,113 @@ public class UserService implements UserDetailsService {
         userRepository.save(user);
     }
 
-    public String generateResetToken(String email) {
-        User user = userRepository.findByEmail(email).orElse(null);
+    public String generateResetToken(String identifier) {
+        // Ho tro nguoi dung nhap email hoac username de khoi phuc mat khau.
+        User user = findUserForPasswordReset(identifier);
         if (user != null) {
             String token = UUID.randomUUID().toString();
             user.setResetToken(token);
             userRepository.save(user);
             return token;
         }
-        return null; // or throw exception
+        return null;
     }
 
     public User findByResetToken(String token) {
         return userRepository.findByResetToken(token).orElse(null);
+    }
+
+    @Transactional
+    public String provisionOAuth2User(String email, String fullName) {
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("Google account does not provide a valid email");
+        }
+
+        Optional<User> existing = userRepository.findByEmail(email);
+        if (existing.isPresent()) {
+            User user = existing.get();
+            if (fullName != null && !fullName.isBlank() && (user.getFullName() == null || user.getFullName().isBlank())) {
+                user.setFullName(fullName);
+            }
+            if (!user.isEnabled()) {
+                user.setEnabled(true);
+            }
+            userRepository.save(user);
+            return user.getUsername();
+        }
+
+        String baseUsername = email.substring(0, email.indexOf('@'))
+                .replaceAll("[^a-zA-Z0-9._-]", "")
+                .toLowerCase();
+        if (baseUsername.isBlank()) {
+            baseUsername = "google_user";
+        }
+
+        String finalUsername = baseUsername;
+        int counter = 1;
+        while (userRepository.findByUsername(finalUsername).isPresent()) {
+            finalUsername = baseUsername + counter++;
+        }
+
+        User user = new User();
+        user.setUsername(finalUsername);
+        user.setEmail(email);
+        user.setFullName(fullName);
+        user.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
+        user.setEnabled(true);
+
+        Set<Role> roles = new HashSet<>();
+        Role userRole = roleRepository.findByName("USER")
+                .orElseThrow(() -> new RuntimeException("Error: Role 'USER' is not found."));
+        roles.add(userRole);
+        user.setRoles(roles);
+
+        userRepository.save(user);
+        return user.getUsername();
+    }
+
+    private Role ensureRole(String roleName) {
+        return roleRepository.findByName(roleName)
+                .orElseGet(() -> roleRepository.save(new Role(roleName)));
+    }
+
+    private void ensureAdminAccount(String username,
+                                    String rawPassword,
+                                    String email,
+                                    String phone,
+                                    Role adminRole,
+                                    Role userRole) {
+        Set<Role> roles = new HashSet<>();
+        roles.add(adminRole);
+        roles.add(userRole);
+
+        User admin = userRepository.findByUsername(username).orElseGet(User::new);
+        admin.setUsername(username);
+        admin.setPassword(passwordEncoder.encode(rawPassword));
+        admin.setEmail(email);
+        admin.setPhone(phone);
+        admin.setEnabled(true);
+        admin.setRoles(roles);
+
+        userRepository.save(admin);
+        log.info("Admin account ready: {}", username);
+    }
+
+    private User findUserForPasswordReset(String identifier) {
+        if (identifier == null || identifier.isBlank()) {
+            return null;
+        }
+
+        String normalized = identifier.trim();
+        if (normalized.contains("@")) {
+            // Email dang nhap co the khac hoa thuong, uu tien so khop khong phan biet hoa thuong.
+            String normalizedEmail = normalized.toLowerCase();
+            return userRepository.findAll().stream()
+                    .filter(u -> u.getEmail() != null && u.getEmail().equalsIgnoreCase(normalizedEmail))
+                    .findFirst()
+                    .orElse(null);
+        }
+
+        return userRepository.findByUsername(normalized).orElse(null);
     }
 }

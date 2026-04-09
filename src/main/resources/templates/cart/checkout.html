@@ -20,6 +20,21 @@
                         </div>
                         <div class="card-body p-4">
                             <form th:action="@{/cart/checkout}" th:object="${order}" method="post" id="checkoutForm">
+                                <div class="mb-3" th:if="${addresses != null and !addresses.isEmpty()}">
+                                    <label for="savedAddress" class="form-label fw-semibold">Chọn từ sổ địa chỉ</label>
+                                    <select id="savedAddress" class="form-select">
+                                        <option value="">-- Chọn nhanh địa chỉ đã lưu --</option>
+                                        <option th:each="addr : ${addresses}"
+                                                th:value="${addr.id}"
+                                                th:data-name="${addr.recipientName}"
+                                                th:data-phone="${addr.phone}"
+                                                th:data-address="${addr.addressLine}"
+                                                th:text="${addr.recipientName + ' - ' + addr.phone + ' - ' + addr.addressLine}"
+                                                th:selected="${addr.default}"></option>
+                                    </select>
+                                    <small class="text-muted">Muốn thêm/sửa địa chỉ? Vào <a href="/profile">trang hồ sơ</a>.</small>
+                                </div>
+
                                 <div class="mb-3">
                                     <label for="customerName" class="form-label fw-semibold">Họ và tên người nhận</label>
                                     <div class="input-group">
@@ -56,7 +71,14 @@
                                         </label>
                                     </div>
 
-
+                                    <div class="form-check p-3 border rounded bg-light" th:classappend="${!paypalConfigured} ? ' opacity-75' : ''">
+                                        <input class="form-check-input" type="radio" name="paymentMethod" id="paymentPAYPAL" value="PAYPAL" th:field="*{paymentMethod}" th:disabled="${!paypalConfigured}">
+                                        <label class="form-check-label fw-bold w-100" for="paymentPAYPAL" style="cursor: pointer;">
+                                            Thanh toán PayPal
+                                            <small class="d-block text-muted fw-normal">Chuyển sang PayPal để thanh toán online an toàn, nhanh chóng.</small>
+                                        </label>
+                                        <small class="text-danger d-block mt-2" th:if="${!paypalConfigured}">Chức năng PayPal chưa được cấu hình trên máy chủ.</small>
+                                    </div>
                                 </div>
                             </form>
                         </div>
@@ -94,9 +116,46 @@
                                 <span th:text="${totalQuantity}"></span>
                             </div>
 
+                            <!-- Loyalty Section -->
+                            <div class="mb-3 border-top pt-3" th:if="${userMemberTier != null}">
+                                <h6 class="fw-bold mb-2 small text-secondary">Loyalty Point / Hạng thành viên</h6>
+                                <div class="small text-muted mb-2">
+                                    Hạng hiện tại:
+                                    <span class="badge bg-dark" th:text="${userMemberTier.displayName}">Bac</span>
+                                    <span class="ms-2">Điểm hiện có: <strong th:text="${userLoyaltyPoints}">0</strong></span>
+                                </div>
+                                <div th:if="${loyaltyError}" class="alert alert-danger p-2 small mb-2" th:text="${loyaltyError}"></div>
+                                <div th:if="${loyaltySuccess}" class="alert alert-success p-2 small mb-2" th:text="${loyaltySuccess}"></div>
+
+                                <div th:if="${loyaltyPointsUsed == 0}">
+                                    <form action="/cart/loyalty/apply" method="post" class="input-group input-group-sm mb-2">
+                                        <input type="hidden" name="redirect" value="checkout">
+                                        <input type="number" min="1" name="points" class="form-control"
+                                               th:attr="max=${maxRedeemablePoints}"
+                                               placeholder="Nhập số điểm muốn đổi" required>
+                                        <button class="btn btn-outline-dark" type="submit">Đổi điểm</button>
+                                    </form>
+                                    <small class="text-muted" th:text="'Tối đa có thể đổi: ' + ${maxRedeemablePoints} + ' điểm'"></small>
+                                </div>
+
+                                <div th:if="${loyaltyPointsUsed > 0}" class="alert alert-primary d-flex justify-content-between align-items-center p-2 small mb-0">
+                                    <span>
+                                        <i class="bi bi-stars me-1"></i>Đã dùng <strong th:text="${loyaltyPointsUsed}"></strong> điểm
+                                        <span class="ms-1" th:text="'(-' + ${#numbers.formatDecimal(loyaltyDiscountAmount, 0, 'COMMA', 0, 'POINT')} + ' đ)'"></span>
+                                    </span>
+                                    <form action="/cart/loyalty/remove" method="post" class="m-0">
+                                        <input type="hidden" name="redirect" value="checkout">
+                                        <button type="submit" class="btn-close btn-sm" aria-label="Remove"></button>
+                                    </form>
+                                </div>
+                            </div>
+
                             <!-- Voucher Section in Checkout -->
                             <div class="mb-3 border-top pt-3">
                                 <h6 class="fw-bold mb-2 small text-secondary">Mã giảm giá</h6>
+                                <div th:if="${voucherError}" class="alert alert-danger p-2 small mb-2" th:text="${voucherError}"></div>
+                                <div th:if="${voucherSuccess}" class="alert alert-success p-2 small mb-2" th:text="${voucherSuccess}"></div>
+
                                 <div th:if="${appliedVoucher == null}">
                                     <form action="/cart/voucher/apply" method="post" class="input-group input-group-sm mb-2">
                                         <input type="hidden" name="redirect" value="checkout"> <!-- Optional: to redirect back to checkout -->
@@ -128,7 +187,7 @@
 
                                 <div th:if="${appliedVoucher != null}" class="alert alert-success d-flex justify-content-between align-items-center p-2 small mb-0">
                                     <span>
-                                        <i class="bi bi-tag-fill me-1"></i>Má: <strong th:text="${appliedVoucher.code}"></strong>
+                                        <i class="bi bi-tag-fill me-1"></i>Mã: <strong th:text="${appliedVoucher.code}"></strong>
                                         <span class="ms-1" th:text="'(-' + ${#numbers.formatDecimal(discountAmount, 0, 'COMMA', 0, 'POINT')} + ' đ)'"></span>
                                     </span>
                                     <form action="/cart/voucher/remove" method="post" class="m-0">
@@ -143,12 +202,20 @@
                                 <span th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
                             </div>
                             <div class="d-flex justify-content-between mb-2 small text-success" th:if="${discountAmount > 0}">
-                                <span>Giảm giá:</span>
+                                <span>Giảm voucher:</span>
                                 <span th:text="'- ' + ${#numbers.formatDecimal(discountAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2 small text-primary" th:if="${loyaltyDiscountAmount > 0}">
+                                <span>Giảm loyalty:</span>
+                                <span th:text="'- ' + ${#numbers.formatDecimal(loyaltyDiscountAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
                             </div>
                             <div class="d-flex justify-content-between mb-4">
                                 <span class="fw-bold">Tổng thanh toán:</span>
                                 <span class="fw-bold fs-5 text-primary" th:text="${#numbers.formatDecimal(totalPriceAfterDiscount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+                            </div>
+                            <div class="small text-muted mb-3">
+                                Sau khi đơn hoàn thành, bạn sẽ nhận thêm
+                                <strong th:text="${estimatedEarnPoints}">0</strong> điểm loyalty.
                             </div>
 
                             <button type="submit" form="checkoutForm" class="btn btn-success w-100 py-3 fw-bold shadow-sm">
@@ -165,5 +232,27 @@
 
 <footer th:replace="~{fragments/public-layout :: footer}"></footer>
 <th:block th:replace="~{fragments/public-layout :: scripts}"></th:block>
+<script>
+    (function () {
+        const select = document.getElementById('savedAddress');
+        if (!select) return;
+
+        function applySelectedAddress() {
+            const option = select.options[select.selectedIndex];
+            if (!option || !option.value) return;
+
+            const customerName = document.getElementById('customerName');
+            const phone = document.getElementById('phone');
+            const address = document.getElementById('address');
+
+            if (customerName) customerName.value = option.getAttribute('data-name') || customerName.value;
+            if (phone) phone.value = option.getAttribute('data-phone') || phone.value;
+            if (address) address.value = option.getAttribute('data-address') || address.value;
+        }
+
+        select.addEventListener('change', applySelectedAddress);
+        applySelectedAddress();
+    })();
+</script>
 </body>
 </html>

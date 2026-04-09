@@ -6,6 +6,21 @@
 <!-- Navbar -->
 <th:block th:replace="~{fragments/public-layout :: navbar('home')}"></th:block>
 
+<!-- Flash Sale Banner -->
+<section class="py-2 bg-danger text-white" th:if="${flashSaleEnabled}">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="fw-bold">
+            <i class="bi bi-lightning-charge-fill me-1"></i>
+            <span th:text="${flashSaleTitle}">FLASH SALE GIO VANG</span>
+        </div>
+        <div class="small">
+            <span class="badge bg-dark"
+                  th:attr="data-flash-sale-countdown=${flashSaleTargetIso},data-prefix=${flashSaleCountdownPrefix}">--:--:--</span>
+        </div>
+        <a href="/products" class="btn btn-sm btn-light fw-bold">Mua ngay</a>
+    </div>
+</section>
+
 <!-- Carousel -->
 <div id="homeCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel">
     <div class="carousel-indicators">
@@ -167,6 +182,11 @@
                         <div class="mt-auto d-flex justify-content-center align-items-center gap-2">
                             <span class="text-primary fw-bold" th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
                         </div>
+                        <div class="mt-2">
+                            <span class="badge bg-warning-subtle text-warning-emphasis border"
+                                  th:attr="data-stock-badge=${product.id}"
+                                  th:text="'Còn ' + ${product.quantity} + ' sản phẩm'">Còn 0 sản phẩm</span>
+                        </div>
                     </div>
                  </div>
             </div>
@@ -231,11 +251,69 @@
                         <div class="mt-auto d-flex justify-content-center align-items-center gap-2">
                              <span class="text-primary fw-bold" th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
                         </div>
+                        <div class="mt-2">
+                            <span class="badge bg-warning-subtle text-warning-emphasis border"
+                                  th:attr="data-stock-badge=${product.id}"
+                                  th:text="'Còn ' + ${product.quantity} + ' sản phẩm'">Còn 0 sản phẩm</span>
+                        </div>
                     </div>
                  </div>
             </div>
              <div class="col-12 text-center py-5" th:if="${topRatedProducts == null or topRatedProducts.isEmpty()}">
                 <p class="text-muted">Chưa có sản phẩm nổi bật nào.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- For You Section -->
+<section class="py-5 bg-white border-top" th:if="${forYouRecommendations != null and !forYouRecommendations.isEmpty()}">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-5 border-bottom pb-3">
+            <div>
+                <h2 class="fw-bold display-6 mb-0">Dành Cho Bạn</h2>
+                <p class="text-muted mb-0 small mt-1">Gợi ý theo sản phẩm bạn đã xem, yêu thích và lịch sử mua</p>
+            </div>
+            <a href="/products" class="btn btn-outline-dark rounded-pill px-4 small mb-1">Khám phá thêm <i class="bi bi-arrow-right"></i></a>
+        </div>
+
+        <div class="row g-4 row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4">
+            <div class="col" th:each="item : ${forYouRecommendations}">
+                <div class="card h-100 border-0 shadow-sm product-card transition-hover rounded-3 overflow-hidden">
+                    <div class="position-relative overflow-hidden group">
+                        <span class="badge position-absolute top-0 start-0 m-3 z-3 shadow-sm rounded-pill px-3 py-2"
+                              th:classappend="${item.badgeClass}"
+                              th:text="${item.reason}">Vì bạn đã xem</span>
+                        <a th:href="@{/product/{id}(id=${item.product.id})}" class="d-block overflow-hidden bg-light ratio ratio-1x1">
+                            <img th:if="${item.product.image != null and !#strings.isEmpty(item.product.image)}"
+                                 th:src="@{${item.product.image.startsWith('/uploads/') ? item.product.image : '/uploads/' + item.product.image}}"
+                                 class="card-img-top w-100 h-100" style="object-fit: cover; transition: transform 0.5s ease;"
+                                 alt="Product Image">
+                            <div th:if="${item.product.image == null or #strings.isEmpty(item.product.image)}"
+                                 class="d-flex align-items-center justify-content-center w-100 h-100 text-muted">
+                                <i class="bi bi-image fs-1 opacity-50"></i>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="card-body text-center p-3 d-flex flex-column">
+                        <div class="text-muted small text-uppercase mb-1"
+                             style="font-size: 0.7rem; letter-spacing: 0.5px;"
+                             th:text="${item.product.category != null ? item.product.category.name : 'Uncategorized'}">Category</div>
+                        <h6 class="card-title fw-bold mb-2 text-truncate">
+                            <a th:href="@{/product/{id}(id=${item.product.id})}" class="text-decoration-none text-dark"
+                               th:text="${item.product.name}">Product Name</a>
+                        </h6>
+                        <div class="mt-auto d-flex justify-content-center align-items-center gap-2">
+                            <span class="text-primary fw-bold"
+                                  th:text="${#numbers.formatDecimal(item.product.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+                        </div>
+                        <div class="mt-2">
+                            <span class="badge bg-warning-subtle text-warning-emphasis border"
+                                  th:attr="data-stock-badge=${item.product.id}"
+                                  th:text="'Còn ' + ${item.product.quantity} + ' sản phẩm'">Còn 0 sản phẩm</span>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

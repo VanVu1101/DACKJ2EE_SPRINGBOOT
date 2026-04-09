@@ -31,6 +31,7 @@
                     <th>Giá trị</th>
                     <th>Đơn tối thiểu</th>
                     <th class="text-center">Đã dùng/Giới hạn</th>
+                    <th class="text-center">Giới hạn/user</th>
                     <th>Hạn dùng</th>
                     <th style="width: 150px;">Thao tác</th>
                 </tr>
@@ -55,6 +56,9 @@
                               th:classappend="${voucher.usedCount >= voucher.usageLimit ? 'bg-danger' : 'bg-success'}"
                               th:text="${voucher.usedCount + ' / ' + voucher.usageLimit}"></span>
                     </td>
+                    <td class="text-center">
+                        <span class="badge bg-secondary" th:text="${voucher.perUserLimit}"></span>
+                    </td>
                     <td>
                         <div th:if="${voucher.expirationDate != null}">
                             <span th:text="${#temporals.format(voucher.expirationDate, 'dd/MM/yyyy')}"></span>
@@ -75,7 +79,7 @@
                     </td>
                 </tr>
                 <tr th:if="${vouchers.isEmpty()}">
-                    <td colspan="7" class="text-center py-5 text-muted">
+                    <td colspan="8" class="text-center py-5 text-muted">
                         <i class="bi bi-ticket-perforated display-4 d-block mb-3"></i>
                         Chưa có mã giảm giá nào.
                     </td>
